@@ -618,7 +618,7 @@ const I18N = {
     qualityContinueWithoutCheck: 'गुणवत्ता तपासणीशिवाय पुढे जा',
     qualityRetake: 'दुसरा फोटो निवडा',
     qualityUnavailable: 'फोटोची गुणवत्ता तपासणी पूर्ण होऊ शकली नाही. तपासणी सुरू करण्यापूर्वी पुढे जाण्याचा पर्याय निवडा.',
-    managementTitle: 'व्यवस्थापन संदर्भ (मसुदा)',
+    managementTitle: 'व्यवस्थापनाचे पर्याय',
     managementClueHeading: 'पुन्हा तपासण्याची खूण',
     managementCulturalHeading: 'सांस्कृतिक पर्याय',
     managementBiologicalHeading: 'जैविक पर्याय',
@@ -681,7 +681,7 @@ const I18N = {
     qualityContinueWithoutCheck: 'Continue without quality check',
     qualityRetake: 'Choose another photo',
     qualityUnavailable: 'The photo quality check did not complete. Choose whether to continue before screening.',
-    managementTitle: 'Management reference (draft)',
+    managementTitle: 'Care options',
     managementClueHeading: 'Clue to recheck',
     managementCulturalHeading: 'Cultural options',
     managementBiologicalHeading: 'Biological options',
@@ -773,14 +773,16 @@ function t(key) {
 function renderManagementCard() {
   const className = lastResultData && lastResultData.class_name;
   const entry = className && managementData && managementData[className];
-  const shouldShow = className === 'early_blight' || className === 'late_blight';
+  const shouldShow = Boolean(className && className !== 'healthy');
   managementCard.hidden = !shouldShow;
   if (!shouldShow) return;
 
   document.querySelector('#management-heading').textContent = t('managementTitle');
   if (!entry) {
     managementContent.hidden = true;
-    managementError.textContent = t('managementLoadError');
+    managementError.textContent = managementData
+      ? (lang === 'mr' ? 'या निष्कर्षासाठी उत्पादनाचा पडताळलेला संदर्भ उपलब्ध नाही. पानाच्या दोन्ही बाजूंचे फोटो कृषी विज्ञान केंद्राला दाखवा.' : 'No verified product reference for this finding. Show both sides of the leaf to your local agricultural advisor.')
+      : t('managementLoadError');
     managementError.hidden = false;
     return;
   }
@@ -798,13 +800,22 @@ function renderManagementCard() {
       return item;
     })
   );
-  document.querySelector('#management-biological-heading').textContent = t('managementBiologicalHeading');
-  const biologicalOptions = entry.biological_options || [];
-  document.querySelector('#management-biological').textContent = biologicalOptions.length
-    ? biologicalOptions.map(option => option[lang]).join(' ')
-    : t('managementBiologicalNone');
+  function showReference(id, reference, fallback) {
+    const container = document.querySelector(id);
+    container.textContent = reference ? reference[lang] + ' ' : fallback;
+    if (!reference) return;
+    const link = document.createElement('a');
+    link.href = reference.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = lang === 'mr' ? 'स्रोत (ऑनलाइन)' : 'Source (online)';
+    container.append(link);
+  }
+  document.querySelector('#management-biological-heading').textContent =
+    lang === 'mr' ? 'सेंद्रिय शेतीतील पर्याय' : 'Organic production options';
+  showReference('#management-biological', entry.organic_reference, t('managementBiologicalNone'));
   document.querySelector('#management-chemical-heading').textContent = t('managementChemicalHeading');
-  document.querySelector('#management-chemical').textContent = t('managementChemicalNote');
+  showReference('#management-chemical', entry.chemical_product_references?.[0], t('managementChemicalNote'));
   document.querySelector('#management-next').textContent =
     `${t('managementNextPrefix')}${entry.next_action[lang]}`;
   const sourceLink = document.querySelector('#management-source');
