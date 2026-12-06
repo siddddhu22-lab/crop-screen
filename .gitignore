@@ -30,3 +30,12 @@ __pycache__/
 *.keras
 *.tflite
 *.safetensors
+
+# Android/Gradle build outputs and machine-local configuration
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

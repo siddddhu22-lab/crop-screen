@@ -1,0 +1,9 @@
+<resources>
+    <string name="inconclusive_result_mr">स्पष्ट लक्षण आढळले नाहीत</string>
+    <string name="inconclusive_result_en">No obvious symptoms detected</string>
+    <string name="inconclusive_guidance_mr">याचा अर्थ पान निरोगी आहे असे नाही. दुसरा स्पष्ट फोटो घ्या किंवा कृषी तज्ज्ञांचा सल्ला घ्या.</string>
+    <string name="inconclusive_guidance_en">No detection is not proof that the plant is healthy. Try a clear photo or consult an agricultural specialist.</string>
+    <string name="possible_result_mr">%1$s\nमॉडेल गुण: %2$.4f</string>
+    <string name="possible_result_en">%1$s\nModel score: %2$.4f</string>
+    <string name="offline_content_error">अॅपमधील ऑफलाइन माहिती वाचता आली नाही: %1$s</string>
+</resources>
