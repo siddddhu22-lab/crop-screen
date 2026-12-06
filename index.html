@@ -446,6 +446,8 @@
     @media (prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}
     }
+      summary {cursor:pointer;font-weight:650;padding:.35rem 0;}
+    .status-line[data-state="statusInitial"], .status-line[data-state="statusDone"] {display:none;}
   </style>
 </head>
 <body>
@@ -487,7 +489,6 @@
               </svg>
             </span>
             <strong id="empty-heading" class="empty-title">पानाचा फोटो येथे निवडा</strong>
-            <p id="empty-instruction" class="empty-hint">कॅमेरा वापरा किंवा गॅलरीतून फोटो निवडा.</p>
           </div>
           <img id="preview" hidden alt="निवडलेल्या पानाचा फोटो">
         </div>
@@ -547,8 +548,8 @@
           <h2 id="next-step-heading">पुढे काय करावे?</h2>
           <p id="result-next-step"></p>
         </section>
-        <section id="management-card" class="info-card management-card" hidden>
-          <h2 id="management-heading"></h2>
+        <details id="management-card" class="info-card management-card" hidden>
+          <summary id="management-heading"></summary>
           <p id="management-error" role="alert" hidden></p>
           <div id="management-content">
             <p id="management-description"></p>
@@ -564,7 +565,7 @@
             <p class="management-source"><a id="management-source" target="_blank" rel="noopener noreferrer"></a></p>
             <p id="management-review" class="management-review"></p>
           </div>
-        </section>
+        </details>
 
         <p id="error-box" class="error" role="alert" hidden></p>
 
@@ -576,17 +577,13 @@
     </div>
   </main>
 
-  <section id="schemes-section" class="portal-card" aria-labelledby="scheme-heading">
-    <h2 id="scheme-heading"></h2>
+  <details id="schemes-section" class="portal-card" aria-labelledby="scheme-heading">
+    <summary id="scheme-heading"></summary>
     <p id="scheme-intro"></p>
     <div id="scheme-cards" class="scheme-grid"></div>
     <p id="scheme-error" class="error" role="alert" hidden></p>
-  </section>
-
-  <footer class="portal-card">
     <p id="portal-body">इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: <a id="portal-link" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">https://mahadbt.maharashtra.gov.in/</a></p>
-    <p id="portal-offline-note">फोनवरचा फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपवरील स्क्रीनिंग सर्व्हरकडे जातो. स्क्रीनिंगसाठी इंटरनेटची गरज नाही.</p>
-  </footer>
+  </details>
 </div>
 
 <script>
@@ -599,8 +596,7 @@ const I18N = {
     cameraBtn: 'कॅमेराने फोटो घ्या',
     galleryBtn: 'गॅलरीतून फोटो निवडा',
     emptyHeading: 'पानाचा फोटो येथे निवडा',
-    emptyInstruction: 'कॅमेरा वापरा किंवा गॅलरीतून फोटो निवडा.',
-    privacyNote: 'फोनवर निवडलेला फोटो तपासणीसाठी खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपकडे पाठवला जातो. इंटरनेटची गरज नाही.',
+    privacyNote: 'फोटो स्थानिक नेटवर्कवर लॅपटॉपमध्ये तपासला जातो.',
     offlineBadge: 'ऑफलाइन',
     previewAlt: 'निवडलेल्या पानाचा फोटो',
     statusInitial: 'फोटो निवडा. फोनवरून तो लॅपटॉपवरील स्थानिक सर्व्हरकडे जाईल. इंटरनेटची गरज नाही.',
@@ -654,7 +650,6 @@ const I18N = {
     errServer: 'तांत्रिक त्रुटी (सर्व्हर त्रुटी): तपासणी पूर्ण होऊ शकली नाही.',
     errNetwork: 'तांत्रिक त्रुटी (स्थानिक सर्व्हर संपर्क): स्थानिक तपासणी सर्व्हरशी संपर्क होऊ शकला नाही.',
     portalPrefix: 'इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: ',
-    portalOffline: 'फोनवरील फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपवरील स्क्रीनिंग सर्व्हरकडे पाठवला जातो. स्क्रीनिंगसाठी इंटरनेटची गरज नाही.'
   },
   en: {
     pageTitle: 'CropScreen — Leaf Screening',
@@ -664,8 +659,7 @@ const I18N = {
     cameraBtn: 'Take photo',
     galleryBtn: 'Choose from gallery',
     emptyHeading: 'Choose a leaf photo',
-    emptyInstruction: 'Take a photo with the camera or choose one from the gallery.',
-    privacyNote: 'On a phone, the selected photo is sent to the laptop over your private local network for screening. No internet is required.',
+    privacyNote: 'Photos are screened on the laptop over your local network.',
     offlineBadge: 'Offline',
     previewAlt: 'Selected tomato leaf photo',
     statusInitial: 'Choose a photo. From a phone, it goes to the local server on the laptop. No internet is required.',
@@ -719,7 +713,6 @@ const I18N = {
     errServer: 'Technical error (server error): Screening could not be completed.',
     errNetwork: 'Technical error (local server unreachable): Could not reach the local screening server.',
     portalPrefix: 'Official Maharashtra farmer schemes portal (requires internet): ',
-    portalOffline: 'On a phone, the photo is sent to the laptop screening server over your private local network. Internet is not required for screening.'
   }
 };
 
@@ -735,7 +728,6 @@ const galleryBtnText = document.querySelector('#gallery-btn-text');
 const offlineBadgeText = document.querySelector('#offline-badge-text');
 const previewEmpty = document.querySelector('#preview-empty');
 const emptyHeading = document.querySelector('#empty-heading');
-const emptyInstruction = document.querySelector('#empty-instruction');
 const preview = document.querySelector('#preview');
 const statusText = document.querySelector('#status');
 const analyze = document.querySelector('#analyze');
@@ -1027,7 +1019,6 @@ function applyLanguage(nextLang) {
   offlineBadgeText.textContent = t('offlineBadge');
   document.querySelector('#offline-privacy-note').textContent = t('privacyNote');
   emptyHeading.textContent = t('emptyHeading');
-  emptyInstruction.textContent = t('emptyInstruction');
   preview.alt = t('previewAlt');
   analyze.textContent = t('analyzeBtn');
   reset.textContent = t(lastResultData ? 'nextPhotoBtn' : 'resetBtn');
@@ -1037,8 +1028,8 @@ function applyLanguage(nextLang) {
   const portalBody = document.querySelector('#portal-body');
   const portalLink = document.querySelector('#portal-link');
   portalBody.firstChild.textContent = t('portalPrefix');
+  portalLink.textContent = lang === 'mr' ? 'महाDBT पोर्टल' : 'MahaDBT portal';
   portalBody.appendChild(portalLink);
-  document.querySelector('#portal-offline-note').textContent = t('portalOffline');
 
   setStatus(statusKey);
   renderPhotoQuality();
@@ -1049,6 +1040,7 @@ function applyLanguage(nextLang) {
 }
 
 function clearResult() {
+  managementCard.open = false;
   lastResultData = null;
   managementCard.hidden = true;
   app.classList.remove('has-result');
