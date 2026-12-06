@@ -352,6 +352,43 @@
     .info-card h2{margin-bottom:8px}
     .info-card p{margin:0;color:var(--muted)}
     .info-card.next-card p{color:var(--ink);font-weight:550}
+    .management-card h3{margin:14px 0 6px;font-size:16px}
+    .management-card ul{margin:0;padding-left:22px}
+    .management-card li{margin:0 0 6px}
+    .management-card .management-note{margin-top:10px}
+    .management-source,.management-review{margin-top:12px !important;font-size:14px}
+    .management-source a,.scheme-card a{color:var(--green);font-weight:700}
+    .scheme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+    .scheme-card{
+      padding:16px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--surface);
+    }
+    .scheme-card h3{margin:8px 0;font-size:18px;line-height:1.4}
+    .scheme-card p{margin:0 0 10px}
+    .scheme-card .scheme-reviewed{font-size:13px;color:var(--muted)}
+    .scheme-saved{
+      display:inline-flex;
+      padding:3px 8px;
+      border:1px solid #C5DCC6;
+      border-radius:999px;
+      color:var(--green);
+      background:var(--green-soft);
+      font-size:12px;
+      font-weight:700;
+    }
+    .quality-box{
+      margin:0 0 16px;
+      padding:14px;
+      border:1px solid #D7B67A;
+      border-radius:8px;
+      color:var(--warning);
+      background:var(--warning-bg);
+    }
+    .quality-box p{margin:0 0 12px}
+    .quality-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .quality-actions button{min-height:44px;padding:8px}
     .error{
       margin-top:14px;
       padding:14px 16px;
@@ -397,6 +434,7 @@
       h1{font-size:24px}
       .subtitle{margin-bottom:14px}
       .result-card,.info-card{padding:16px}
+      .scheme-grid{grid-template-columns:1fr}
       #result-label{font-size:22px}
     }
     @media (max-width:390px){
@@ -481,6 +519,13 @@
         <h1 id="app-title">टोमॅटोच्या पानाची तपासणी</h1>
         <p id="app-subtitle" class="subtitle">फोटोतील लक्षणांवर आधारित संभाव्य निष्कर्ष; खात्रीशीर निदान नाही.</p>
         <p role="status" id="status" class="status-line" data-state="statusInitial">फोटो निवडा. फोनवरून फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपकडे जाईल; इंटरनेटची गरज नाही.</p>
+        <section id="quality-box" class="quality-box" hidden aria-live="polite">
+          <p id="quality-message"></p>
+          <div class="quality-actions">
+            <button id="quality-retake" type="button"></button>
+            <button id="quality-continue" type="button" class="primary"></button>
+          </div>
+        </section>
 
         <section id="result-box" class="result-card" hidden aria-live="polite" aria-atomic="true">
           <div class="result-topline">
@@ -502,6 +547,24 @@
           <h2 id="next-step-heading">पुढे काय करावे?</h2>
           <p id="result-next-step"></p>
         </section>
+        <section id="management-card" class="info-card management-card" hidden>
+          <h2 id="management-heading"></h2>
+          <p id="management-error" role="alert" hidden></p>
+          <div id="management-content">
+            <p id="management-description"></p>
+            <h3 id="management-clue-heading"></h3>
+            <p id="management-clue"></p>
+            <h3 id="management-cultural-heading"></h3>
+            <ul id="management-cultural"></ul>
+            <h3 id="management-biological-heading"></h3>
+            <p id="management-biological"></p>
+            <h3 id="management-chemical-heading"></h3>
+            <p id="management-chemical" class="management-note"></p>
+            <p id="management-next" class="management-note"></p>
+            <p class="management-source"><a id="management-source" target="_blank" rel="noopener noreferrer"></a></p>
+            <p id="management-review" class="management-review"></p>
+          </div>
+        </section>
 
         <p id="error-box" class="error" role="alert" hidden></p>
 
@@ -512,6 +575,13 @@
       </section>
     </div>
   </main>
+
+  <section id="schemes-section" class="portal-card" aria-labelledby="scheme-heading">
+    <h2 id="scheme-heading"></h2>
+    <p id="scheme-intro"></p>
+    <div id="scheme-cards" class="scheme-grid"></div>
+    <p id="scheme-error" class="error" role="alert" hidden></p>
+  </section>
 
   <footer class="portal-card">
     <p id="portal-body">इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: <a id="portal-link" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">https://mahadbt.maharashtra.gov.in/</a></p>
@@ -537,6 +607,9 @@ const I18N = {
     statusSelect: 'फोटो निवडा.',
     statusLoading: 'फोटो उघडत आहे…',
     statusReady: 'फोटो तयार आहे. तपासणीसाठी "पान तपासा" दाबा.',
+    statusQualityChecking: 'फोटोची गुणवत्ता तपासत आहे…',
+    statusQualityWarning: 'फोटो पुन्हा घेणे उपयुक्त ठरू शकते; किंवा हाच फोटो वापरून पुढे जा.',
+    statusQualityUnavailable: 'फोटोची गुणवत्ता तपासता आली नाही. तपासणीपूर्वी पुढे जाण्याचा पर्याय निवडा.',
     statusProcessing: 'तपासणी सुरू आहे…',
     statusDone: 'तपासणी पूर्ण झाली.',
     statusInconclusive: 'तपासणी पूर्ण झाली (निष्कर्ष अनिश्चित).',
@@ -545,6 +618,27 @@ const I18N = {
     statusServerLost: 'तपासणी पूर्ण होऊ शकली नाही. स्थानिक सर्व्हर सुरू असल्याची खात्री करा.',
     analyzeBtn: 'पान तपासा',
     resetBtn: 'दुसरा फोटो निवडा',
+    qualityContinue: 'हाच फोटो वापरा',
+    qualityContinueWithoutCheck: 'गुणवत्ता तपासणीशिवाय पुढे जा',
+    qualityRetake: 'दुसरा फोटो निवडा',
+    qualityUnavailable: 'फोटोची गुणवत्ता तपासणी पूर्ण होऊ शकली नाही. तपासणी सुरू करण्यापूर्वी पुढे जाण्याचा पर्याय निवडा.',
+    managementTitle: 'व्यवस्थापन संदर्भ (मसुदा)',
+    managementClueHeading: 'पुन्हा तपासण्याची खूण',
+    managementCulturalHeading: 'सांस्कृतिक पर्याय',
+    managementBiologicalHeading: 'जैविक पर्याय',
+    managementBiologicalNone: 'या स्रोतामध्ये या कार्डसाठी जैविक पर्याय दिलेला नाही.',
+    managementChemicalHeading: 'रासायनिक उत्पादन संदर्भ',
+    managementChemicalNote: 'या मसुद्यात उत्पादन किंवा मात्रा दिलेली नाही. उत्पादनाचे लागू लेबल पडताळलेले नाही; मॉडेलचा निष्कर्ष फवारणीचा सल्ला नाही.',
+    managementNextPrefix: 'पुढील सुरक्षित पाऊल: ',
+    managementSourcePrefix: 'स्रोत: ',
+    managementReviewPrefix: 'पुनरावलोकन स्थिती: ',
+    managementLoadError: 'या वर्गासाठी स्थानिक व्यवस्थापन माहिती उघडता आली नाही.',
+    schemesHeading: 'महाराष्ट्रातील कृषी योजना',
+    schemesIntro: 'ऑफलाइन जतन केलेले संक्षिप्त सारांश. अधिकृत तपशील पाहण्यासाठी इंटरनेटवर योजना-पान उघडा.',
+    schemeSaved: 'ऑफलाइन सारांश',
+    schemeReviewedPrefix: 'स्रोत तपासल्याची तारीख: ',
+    schemeOnlineLink: 'अधिकृत योजना-पान उघडा (इंटरनेट आवश्यक)',
+    schemesLoadError: 'स्थानिक योजना-सारांश उघडता आले नाहीत.',
     nextPhotoBtn: 'दुसरे पान तपासा',
     resultHeading: 'संभाव्य निष्कर्ष',
     areaHeading: 'पानावरील बाधित भाग',
@@ -578,6 +672,9 @@ const I18N = {
     statusSelect: 'Select a photo.',
     statusLoading: 'Opening photo…',
     statusReady: 'Photo ready. Tap "Screen leaf" to run local screening.',
+    statusQualityChecking: 'Checking photo capture quality…',
+    statusQualityWarning: 'Retaking may help; or continue with this photo.',
+    statusQualityUnavailable: 'Photo quality could not be checked. Choose to continue before screening.',
     statusProcessing: 'Screening in progress…',
     statusDone: 'Screening complete.',
     statusInconclusive: 'Screening complete (inconclusive).',
@@ -586,6 +683,27 @@ const I18N = {
     statusServerLost: 'Screening could not complete. Confirm the local server is running.',
     analyzeBtn: 'Screen leaf',
     resetBtn: 'Choose another photo',
+    qualityContinue: 'Continue with this photo',
+    qualityContinueWithoutCheck: 'Continue without quality check',
+    qualityRetake: 'Choose another photo',
+    qualityUnavailable: 'The photo quality check did not complete. Choose whether to continue before screening.',
+    managementTitle: 'Management reference (draft)',
+    managementClueHeading: 'Clue to recheck',
+    managementCulturalHeading: 'Cultural options',
+    managementBiologicalHeading: 'Biological options',
+    managementBiologicalNone: 'No biological option for this card is listed in this source.',
+    managementChemicalHeading: 'Chemical product references',
+    managementChemicalNote: 'No product or amount is listed in this draft. Applicable product labels have not been verified; a model result is not a spray recommendation.',
+    managementNextPrefix: 'Safer next step: ',
+    managementSourcePrefix: 'Source: ',
+    managementReviewPrefix: 'Review status: ',
+    managementLoadError: 'Local management information for this class could not be loaded.',
+    schemesHeading: 'Maharashtra agriculture schemes',
+    schemesIntro: 'Short summaries are saved offline. Open a scheme’s official page online for current details.',
+    schemeSaved: 'Saved offline',
+    schemeReviewedPrefix: 'Source checked: ',
+    schemeOnlineLink: 'Open official scheme page (internet required)',
+    schemesLoadError: 'Local scheme summaries could not be loaded.',
     nextPhotoBtn: 'Check another leaf',
     resultHeading: 'Possible finding',
     areaHeading: 'Affected area on leaf',
@@ -633,10 +751,23 @@ const areaCard = document.querySelector('#area-card');
 const areaNote = document.querySelector('#area-note');
 const nextCard = document.querySelector('#next-card');
 const errorBox = document.querySelector('#error-box');
+const qualityBox = document.querySelector('#quality-box');
+const qualityMessage = document.querySelector('#quality-message');
+const qualityRetake = document.querySelector('#quality-retake');
+const qualityContinue = document.querySelector('#quality-continue');
+const managementCard = document.querySelector('#management-card');
+const managementContent = document.querySelector('#management-content');
+const managementError = document.querySelector('#management-error');
+const schemeCardsContainer = document.querySelector('#scheme-cards');
+const schemeError = document.querySelector('#scheme-error');
 
 let lang = 'mr';
 let url = null;
 let selectedFile = null;
+let photoQuality = null;
+let qualityAccepted = false;
+let managementData = null;
+let schemeData = null;
 let requestSeq = 0;
 let activeController = null;
 let lastResultData = null;
@@ -645,6 +776,101 @@ let statusKey = 'statusInitial';
 
 function t(key) {
   return I18N[lang][key];
+}
+
+function renderManagementCard() {
+  const className = lastResultData && lastResultData.class_name;
+  const entry = className && managementData && managementData[className];
+  const shouldShow = className === 'early_blight' || className === 'late_blight';
+  managementCard.hidden = !shouldShow;
+  if (!shouldShow) return;
+
+  document.querySelector('#management-heading').textContent = t('managementTitle');
+  if (!entry) {
+    managementContent.hidden = true;
+    managementError.textContent = t('managementLoadError');
+    managementError.hidden = false;
+    return;
+  }
+
+  managementError.hidden = true;
+  managementContent.hidden = false;
+  document.querySelector('#management-description').textContent = entry.description[lang];
+  document.querySelector('#management-clue-heading').textContent = t('managementClueHeading');
+  document.querySelector('#management-clue').textContent = entry.recheck_clue[lang];
+  document.querySelector('#management-cultural-heading').textContent = t('managementCulturalHeading');
+  document.querySelector('#management-cultural').replaceChildren(
+    ...entry.cultural_options.map(option => {
+      const item = document.createElement('li');
+      item.textContent = option[lang];
+      return item;
+    })
+  );
+  document.querySelector('#management-biological-heading').textContent = t('managementBiologicalHeading');
+  const biologicalOptions = entry.biological_options || [];
+  document.querySelector('#management-biological').textContent = biologicalOptions.length
+    ? biologicalOptions.map(option => option[lang]).join(' ')
+    : t('managementBiologicalNone');
+  document.querySelector('#management-chemical-heading').textContent = t('managementChemicalHeading');
+  document.querySelector('#management-chemical').textContent = t('managementChemicalNote');
+  document.querySelector('#management-next').textContent =
+    `${t('managementNextPrefix')}${entry.next_action[lang]}`;
+  const sourceLink = document.querySelector('#management-source');
+  sourceLink.href = entry.source_url;
+  sourceLink.textContent = `${t('managementSourcePrefix')}${entry.source_name}`;
+  document.querySelector('#management-review').textContent =
+    `${t('managementReviewPrefix')}${entry.review_status[lang]}`;
+}
+
+function renderSchemeCards() {
+  document.querySelector('#scheme-heading').textContent = t('schemesHeading');
+  document.querySelector('#scheme-intro').textContent = t('schemesIntro');
+  if (!schemeData) return;
+
+  schemeCardsContainer.replaceChildren(...schemeData.map(scheme => {
+    const card = document.createElement('article');
+    card.className = 'scheme-card';
+    const saved = document.createElement('span');
+    saved.className = 'scheme-saved';
+    saved.textContent = t('schemeSaved');
+    const heading = document.createElement('h3');
+    heading.textContent = scheme[`title_${lang}`];
+    const summary = document.createElement('p');
+    summary.textContent = scheme[`summary_${lang}`];
+    const reviewed = document.createElement('p');
+    reviewed.className = 'scheme-reviewed';
+    reviewed.textContent = `${t('schemeReviewedPrefix')}${scheme.review_date}`;
+    const link = document.createElement('a');
+    link.href = scheme.source_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = t('schemeOnlineLink');
+    card.append(saved, heading, summary, reviewed, link);
+    return card;
+  }));
+}
+
+async function loadLocalContent() {
+  try {
+    const response = await fetch('/management_cards.json');
+    if (!response.ok) throw new Error('Management data request failed.');
+    managementData = await response.json();
+  } catch (err) {
+    managementData = null;
+  }
+  renderManagementCard();
+
+  try {
+    const response = await fetch('/maharashtra_schemes.json');
+    if (!response.ok) throw new Error('Scheme data request failed.');
+    schemeData = await response.json();
+    schemeError.hidden = true;
+  } catch (err) {
+    schemeData = null;
+    schemeError.textContent = t('schemesLoadError');
+    schemeError.hidden = false;
+  }
+  renderSchemeCards();
 }
 
 function setStatus(key) {
@@ -658,8 +884,82 @@ function setBusy(busy) {
   reset.disabled = busy;
   cameraPhoto.disabled = busy;
   galleryPhoto.disabled = busy;
+  qualityRetake.disabled = busy;
+  qualityContinue.disabled = busy;
   cameraBtn.classList.toggle('disabled', busy);
   galleryBtn.classList.toggle('disabled', busy);
+}
+
+function renderPhotoQuality() {
+  if (!photoQuality || qualityAccepted) {
+    qualityBox.hidden = true;
+    return;
+  }
+
+  const unavailable = !photoQuality.ok;
+  const warnings = unavailable
+    ? []
+    : ['blur_warning', 'dark_warning', 'bright_warning'].filter(key => photoQuality[key]);
+  if (!unavailable && warnings.length === 0) {
+    qualityBox.hidden = true;
+    return;
+  }
+
+  if (unavailable) {
+    qualityMessage.textContent = t('qualityUnavailable');
+    qualityContinue.textContent = t('qualityContinueWithoutCheck');
+  } else {
+    const advice = [];
+    if (photoQuality.blur_warning) {
+      advice.push(lang === 'mr'
+        ? 'फोटो धूसर दिसतो: फोन स्थिर ठेवा आणि पानावर फोकस करून पुन्हा घ्या'
+        : 'The photo looks blurry: hold the phone steady, focus on the leaf, and retake');
+    }
+    if (photoQuality.dark_warning) {
+      advice.push(lang === 'mr'
+        ? 'फोटो खूप गडद दिसतो: उजेडात पुन्हा घ्या'
+        : 'The photo looks too dark: retake it in brighter light');
+    }
+    if (photoQuality.bright_warning) {
+      advice.push(lang === 'mr'
+        ? 'फोटो खूप उजळ दिसतो: थेट उन्हाऐवजी मऊ सावलीतील उजेड वापरा'
+        : 'The photo looks overexposed: use soft shade instead of direct sun');
+    }
+    qualityMessage.textContent = `${advice.join('. ')}.`;
+    qualityContinue.textContent = t('qualityContinue');
+  }
+  qualityRetake.textContent = t('qualityRetake');
+  qualityBox.hidden = false;
+}
+
+async function checkPhotoQuality(file) {
+  setStatus('statusQualityChecking');
+  try {
+    const response = await fetch('/api/photo-quality', {
+      method: 'POST',
+      headers: {'Content-Type': file.type || 'application/octet-stream'},
+      body: file
+    });
+    const data = await response.json().catch(() => null);
+    if (selectedFile !== file) return;
+    if (!response.ok || !data || !data.ok) {
+      throw new Error('Photo quality endpoint returned an error.');
+    }
+    photoQuality = data;
+    qualityAccepted = !data.blur_warning && !data.dark_warning && !data.bright_warning;
+    renderPhotoQuality();
+    analyze.hidden = !qualityAccepted;
+    reset.hidden = !qualityAccepted;
+    setStatus(qualityAccepted ? 'statusReady' : 'statusQualityWarning');
+  } catch (err) {
+    if (selectedFile !== file) return;
+    photoQuality = {ok: false};
+    qualityAccepted = false;
+    renderPhotoQuality();
+    analyze.hidden = true;
+    reset.hidden = true;
+    setStatus('statusQualityUnavailable');
+  }
 }
 
 function renderResult() {
@@ -690,6 +990,7 @@ function renderResult() {
   resultBox.hidden = false;
   areaCard.hidden = false;
   nextCard.hidden = false;
+  renderManagementCard();
   analyze.hidden = true;
   reset.hidden = false;
   reset.textContent = t('nextPhotoBtn');
@@ -740,12 +1041,16 @@ function applyLanguage(nextLang) {
   document.querySelector('#portal-offline-note').textContent = t('portalOffline');
 
   setStatus(statusKey);
+  renderPhotoQuality();
   renderResult();
+  renderManagementCard();
+  renderSchemeCards();
   renderError();
 }
 
 function clearResult() {
   lastResultData = null;
+  managementCard.hidden = true;
   app.classList.remove('has-result');
   resultBox.hidden = true;
   resultBox.classList.remove('inconclusive');
@@ -773,6 +1078,9 @@ function clearPhoto() {
   if (url) URL.revokeObjectURL(url);
   url = null;
   selectedFile = null;
+  photoQuality = null;
+  qualityAccepted = false;
+  qualityBox.hidden = true;
   preview.removeAttribute('src');
   preview.hidden = true;
   previewEmpty.hidden = false;
@@ -809,11 +1117,12 @@ cameraPhoto.onchange = () => handleSelectedFile(cameraPhoto.files[0]);
 galleryPhoto.onchange = () => handleSelectedFile(galleryPhoto.files[0]);
 
 preview.onload = () => {
+  const file = selectedFile;
   previewEmpty.hidden = true;
   preview.hidden = false;
-  analyze.hidden = false;
-  reset.hidden = false;
-  setStatus('statusReady');
+  analyze.hidden = true;
+  reset.hidden = true;
+  if (file) checkPhotoQuality(file);
 };
 
 preview.onerror = () => {
@@ -830,6 +1139,11 @@ preview.onerror = () => {
 analyze.onclick = async () => {
   if (!selectedFile) {
     setStatus('statusSelect');
+    return;
+  }
+  if (!qualityAccepted) {
+    renderPhotoQuality();
+    setStatus(photoQuality ? 'statusQualityWarning' : 'statusQualityChecking');
     return;
   }
 
@@ -896,10 +1210,20 @@ reset.onclick = () => {
   galleryBtn.focus();
 };
 
+qualityContinue.onclick = () => {
+  qualityAccepted = true;
+  qualityBox.hidden = true;
+  analyze.hidden = false;
+  reset.hidden = false;
+  setStatus('statusReady');
+};
+
+qualityRetake.onclick = () => reset.click();
 langMrBtn.onclick = () => applyLanguage('mr');
 langEnBtn.onclick = () => applyLanguage('en');
 
 applyLanguage('mr');
+loadLocalContent();
 </script>
 </body>
 </html>

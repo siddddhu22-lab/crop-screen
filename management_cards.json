@@ -1,0 +1,70 @@
+{
+  "early_blight": {
+    "source_name": "NIPHM Tomato Integrated Pest Management Package",
+    "source_url": "https://niphm.gov.in/IPMPackages/Tomato.pdf",
+    "review_status": {
+      "mr": "PDF मेटाडेटा २०१४ दर्शवते; स्रोत २०२६-१२-०६ रोजी तपासला, कृषी तज्ज्ञ पुनरावलोकन बाकी.",
+      "en": "PDF metadata dates to 2014; source checked 2026-12-06, agronomist review pending."
+    },
+    "description": {
+      "mr": "टोमॅटोवरील अर्ली ब्लाइटसाठी प्राथमिक संदर्भ. मॉडेलचा निष्कर्ष हा संभाव्य संकेत आहे; तो रोगनिदान किंवा उपचाराचा सल्ला नाही.",
+      "en": "A preliminary reference for tomato early blight. A model result is only a possible finding, not a diagnosis or treatment recommendation."
+    },
+    "recheck_clue": {
+      "mr": "पानांवरील गोलसर तपकिरी ठिपक्यांत एकमेकांभोवती वर्तुळे आणि पिवळसर कडा आहेत का ते पाहा.",
+      "en": "Recheck whether leaf spots are round, brown, and ringed, sometimes with a yellow border."
+    },
+    "next_action": {
+      "mr": "कृती करण्यापूर्वी कृषी तज्ज्ञांकडून प्रत्यक्ष पानाची खात्री करून घ्या; फक्त या स्क्रीनिंगवरून फवारणी ठरवू नका.",
+      "en": "Have an agricultural specialist inspect the leaf before acting; do not decide to spray from this screening alone."
+    },
+    "cultural_options": [
+      {
+        "mr": "पुढील लागवडीसाठी उपलब्ध असल्यास प्रतिकारक्षम किंवा सहनशील वाणांची स्थानिक कृषी तज्ज्ञांकडून चौकशी करा.",
+        "en": "For a future planting, ask a local agricultural specialist about resistant or tolerant cultivars."
+      },
+      {
+        "mr": "रोपवाटिकेची जागा हंगामानुसार बदला; तण व स्वयंउगवलेली टोमॅटोची रोपे व्यवस्थापित करा.",
+        "en": "Change nursery-bed location between seasons and manage weeds and volunteer tomato plants."
+      },
+      {
+        "mr": "शेजारील क्षेत्रात एकाच वेळी टोमॅटोची सलग पिके टाळण्याबाबत स्थानिक मार्गदर्शन घ्या.",
+        "en": "Seek local guidance to avoid overlapping tomato crops in adjacent areas."
+      }
+    ],
+    "biological_options": [],
+    "chemical_product_references": []
+  },
+  "late_blight": {
+    "source_name": "NIPHM Tomato Integrated Pest Management Package",
+    "source_url": "https://niphm.gov.in/IPMPackages/Tomato.pdf",
+    "review_status": {
+      "mr": "PDF मेटाडेटा २०१४ दर्शवते; स्रोत २०२६-१२-०६ रोजी तपासला, कृषी तज्ज्ञ पुनरावलोकन बाकी.",
+      "en": "PDF metadata dates to 2014; source checked 2026-12-06, agronomist review pending."
+    },
+    "description": {
+      "mr": "टोमॅटोवरील लेट ब्लाइटसाठी प्राथमिक संदर्भ. मॉडेलचा निष्कर्ष हा संभाव्य संकेत आहे; तो रोगनिदान किंवा उपचाराचा सल्ला नाही.",
+      "en": "A preliminary reference for tomato late blight. A model result is only a possible finding, not a diagnosis or treatment recommendation."
+    },
+    "recheck_clue": {
+      "mr": "पानांवर पाणथळ गडद डाग आणि दमट वातावरणात पानाच्या खालच्या बाजूला फिकट वाढ आहे का ते पाहा.",
+      "en": "Recheck for water-soaked dark leaf patches and pale growth on the underside in humid conditions."
+    },
+    "next_action": {
+      "mr": "लेट ब्लाइटचा संशय असल्यास लवकर कृषी तज्ज्ञांकडून प्रत्यक्ष खात्री करून घ्या; या स्क्रीनिंगवरून फवारणी ठरवू नका.",
+      "en": "If late blight is suspected, promptly ask an agricultural specialist to verify it; do not decide to spray from this screening alone."
+    },
+    "cultural_options": [
+      {
+        "mr": "शेतातील स्वच्छता राखा आणि पर्यायी यजमान वनस्पती काढण्यापूर्वी तज्ज्ञांकडून त्यांची ओळख करून घ्या.",
+        "en": "Maintain field sanitation and have a specialist identify alternate hosts before removing plants."
+      },
+      {
+        "mr": "सिंचन पद्धतीबाबत स्थानिक कृषी तज्ज्ञांचा सल्ला घ्या; NIPHM संदर्भात हलक्या सिंचनाचा उल्लेख आहे.",
+        "en": "Ask a local agricultural specialist about irrigation; the NIPHM reference mentions light irrigation."
+      }
+    ],
+    "biological_options": [],
+    "chemical_product_references": []
+  }
+}

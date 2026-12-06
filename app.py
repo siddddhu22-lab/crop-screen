@@ -13,6 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import cv2
+import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from predict_tomato import (
@@ -25,8 +27,15 @@ from predict_tomato import (
 
 DEFAULT_INDEX = Path("index.html")
 DEFAULT_LABELS = Path("labels_mr.json")
+LOCAL_DATA_FILES = {
+    "/management_cards.json": PROJECT_ROOT / "management_cards.json",
+    "/maharashtra_schemes.json": PROJECT_ROOT / "maharashtra_schemes.json",
+}
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 SUPPORTED_CROP = "tomato"
+PHOTO_QUALITY_MAX_EDGE = 640
+BLUR_SCORE_THRESHOLD = 0.03
+EXPOSURE_FRACTION_THRESHOLD = 0.25
 
 
 def load_label_map(labels_path: Path) -> dict[str, dict[str, str]]:
@@ -102,6 +111,36 @@ def validate_image_bytes(raw_bytes: bytes) -> str:
     except (UnidentifiedImageError, ModuleNotFoundError, OSError, SyntaxError, ValueError) as exc:
         raise ValueError(f"Unreadable or unsupported image file: {exc}") from exc
     return "jpg" if fmt == "jpeg" else fmt
+
+
+def assess_photo_quality(raw_bytes: bytes) -> dict[str, float | bool]:
+    """Assess a resized copy for capture-quality hints; never alter inference input."""
+    image = cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("Unreadable image data.")
+
+    height, width = image.shape[:2]
+    scale = min(1.0, PHOTO_QUALITY_MAX_EDGE / max(height, width))
+    resized = cv2.resize(
+        image,
+        (max(1, round(width * scale)), max(1, round(height * scale))),
+        interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR,
+    )
+    gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+    blur_variance = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    blur_score = blur_variance / max(float(gray.var()), 1.0)
+    dark_fraction = float(np.count_nonzero(gray <= 40) / gray.size)
+    bright_fraction = float(np.count_nonzero(gray >= 220) / gray.size)
+
+    return {
+        "blur_variance": round(blur_variance, 2),
+        "blur_score": round(blur_score, 4),
+        "dark_fraction": round(dark_fraction, 4),
+        "bright_fraction": round(bright_fraction, 4),
+        "blur_warning": blur_score < BLUR_SCORE_THRESHOLD,
+        "dark_warning": dark_fraction >= EXPOSURE_FRACTION_THRESHOLD,
+        "bright_warning": bright_fraction >= EXPOSURE_FRACTION_THRESHOLD,
+    }
 
 
 class ScreeningAppState:
@@ -279,6 +318,23 @@ def make_handler(state: ScreeningAppState):
                 self.wfile.write(html_bytes)
                 return
 
+            if parsed.path in LOCAL_DATA_FILES:
+                data_path = LOCAL_DATA_FILES[parsed.path]
+                if not data_path.is_file():
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"ok": False, "error_type": "missing_local_data"},
+                    )
+                    return
+                data_bytes = data_path.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(data_bytes)))
+                self.end_headers()
+                self.wfile.write(data_bytes)
+                return
+
             if parsed.path == "/api/health":
                 self._send_json(
                     HTTPStatus.OK,
@@ -297,7 +353,7 @@ def make_handler(state: ScreeningAppState):
 
         def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
-            if parsed.path != "/api/predict":
+            if parsed.path not in {"/api/predict", "/api/photo-quality"}:
                 self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error_type": "not_found"})
                 return
 
@@ -349,6 +405,18 @@ def make_handler(state: ScreeningAppState):
                 return
 
             raw_bytes = self.rfile.read(content_length)
+            if parsed.path == "/api/photo-quality":
+                try:
+                    quality = assess_photo_quality(raw_bytes)
+                except (ValueError, cv2.error) as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"ok": False, "error_type": "unreadable_image", "detail": str(exc)},
+                    )
+                    return
+                self._send_json(HTTPStatus.OK, {"ok": True, **quality})
+                return
+
             status, payload = state.predict_bytes(raw_bytes, crop=crop)
             self._send_json(status, payload)
 
