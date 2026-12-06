@@ -6,27 +6,36 @@
   <title>पान तपासणी — CropScreen</title>
   <style>
     :root{
-      --bg:#f5f3ea;
-      --surface:#fffef8;
-      --ink:#1f2e24;
-      --muted:#4c5e52;
-      --border:#d8d5c5;
-      --green:#35764d;
-      --green-dark:#285b3b;
-      --result-bg:#eef5ee;
-      --warn-bg:#faf4e1;
-      --warn-border:#9c7216;
-      --error-bg:#fbeeee;
-      --error-border:#a12f2f;
-      --error-ink:#6d1b1b;
+      color-scheme:light;
+      --ground:#FAF8F2;
+      --surface:#FFFDF9;
+      --surface-soft:#F2EFE6;
+      --ink:#1A1C18;
+      --muted:#44483E;
+      --green:#1B5E20;
+      --green-dark:#164A19;
+      --green-soft:#E6F0E6;
+      --border:#C9C5B8;
+      --warning:#4A2500;
+      --warning-bg:#FFF3E0;
+      --error:#5C0E0E;
+      --error-bg:#FDECEC;
+      --radius:12px;
     }
     *{box-sizing:border-box}
     body{
+      min-height:100vh;
       margin:0;
-      background:var(--bg);
+      background:var(--ground);
       color:var(--ink);
-      font:17px/1.6 system-ui,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;
+      font:16px/1.55 system-ui,-apple-system,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;
     }
+    button,.btn,a{ -webkit-tap-highlight-color:transparent }
+    button:focus-visible,.btn:focus-visible,a:focus-visible{
+      outline:3px solid #6B8E23;
+      outline-offset:3px;
+    }
+    [hidden]{display:none !important}
     .sr-only{
       position:absolute;
       width:1px;
@@ -38,259 +47,493 @@
       white-space:nowrap;
       border:0;
     }
-    main{
-      max-width:58rem;
-      margin:3vh auto;
-      padding:1.5rem;
-      background:var(--surface);
-      border-top:5px solid var(--green);
-      border-radius:8px;
-      box-shadow:0 2px 10px rgba(31,46,36,.06);
+    .page-shell{
+      width:min(100%,1000px);
+      margin:0 auto;
+      padding:0 24px 24px;
     }
-    header{
+    .topbar{
+      min-height:72px;
       display:flex;
-      flex-wrap:wrap;
+      align-items:center;
       justify-content:space-between;
-      align-items:flex-start;
-      gap:1rem;
-      padding-bottom:1rem;
+      gap:16px;
       border-bottom:1px solid var(--border);
     }
-    h1{font-size:2rem;line-height:1.25;margin:0}
-    h2{font-size:1.25rem;line-height:1.35;margin:0 0 .5rem}
-    h3{font-size:1.05rem;line-height:1.35;margin:.85rem 0 .25rem}
-    p{margin:.35rem 0}
-    .subtitle{color:var(--muted);margin:.25rem 0 0}
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--ink);
+      font-size:20px;
+      font-weight:750;
+      letter-spacing:-.02em;
+      white-space:nowrap;
+    }
+    .brand-mark{
+      display:grid;
+      width:40px;
+      height:40px;
+      place-items:center;
+      color:#fff;
+      background:var(--green);
+      border-radius:10px;
+    }
+    .brand-mark svg{width:24px;height:24px}
+    .header-tools{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .offline-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      min-height:36px;
+      padding:6px 12px;
+      color:var(--green);
+      background:var(--green-soft);
+      border:1px solid #C5DCC6;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .offline-badge svg{width:16px;height:16px;flex:none}
     .lang-switch{
       display:inline-flex;
+      padding:3px;
       border:1px solid var(--border);
-      border-radius:6px;
-      overflow:hidden;
-      background:var(--bg);
+      border-radius:9px;
+      background:var(--surface);
     }
     .lang-switch button{
+      min-width:46px;
+      min-height:34px;
+      padding:4px 9px;
       border:0;
-      margin:0;
-      border-radius:0;
-      padding:.4rem .85rem;
+      border-radius:6px;
       background:transparent;
       color:var(--ink);
-      font-weight:600;
+      font:inherit;
+      font-size:14px;
+      font-weight:650;
+      cursor:pointer;
     }
     .lang-switch button[aria-pressed="true"]{
+      color:#fff;
       background:var(--green);
-      color:var(--surface);
     }
-    .controls{
-      display:grid;
-      gap:1rem;
-      margin-top:1.1rem;
-    }
-    .field-label{
-      display:block;
-      font-weight:700;
-      margin-bottom:.35rem;
-    }
-    select{
-      font:inherit;
-      padding:.5rem .75rem;
+    main.app-main{
+      margin:28px auto 0;
+      padding:28px;
       border:1px solid var(--border);
-      border-radius:6px;
+      border-radius:var(--radius);
       background:var(--surface);
-      color:var(--ink);
-      max-width:100%;
     }
-    .hint{font-size:.92rem;color:var(--muted)}
-    .picker-row,.actions{
-      display:flex;
-      flex-wrap:wrap;
-      gap:.6rem;
-      align-items:center;
+    .workspace{
+      display:grid;
+      grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+      gap:28px;
+      align-items:start;
+    }
+    .photo-panel,.content-panel{min-width:0}
+    .step-label{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:14px;
+      font-weight:700;
+    }
+    .photo-frame{
+      position:relative;
+      display:grid;
+      width:100%;
+      aspect-ratio:1;
+      max-height:520px;
+      place-items:center;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--surface-soft);
+    }
+    .preview-empty{
+      display:grid;
+      width:100%;
+      height:100%;
+      align-content:center;
+      justify-items:center;
+      gap:10px;
+      margin:0;
+      padding:24px;
+      color:var(--muted);
+      text-align:center;
+    }
+    .empty-icon{
+      display:grid;
+      width:64px;
+      height:64px;
+      place-items:center;
+      color:var(--green);
+      background:var(--green-soft);
+      border-radius:50%;
+    }
+    .empty-icon svg{width:30px;height:30px}
+    .empty-title{
+      color:var(--ink);
+      font-size:19px;
+      font-weight:750;
+    }
+    .empty-hint{max-width:24rem;margin:0}
+    img#preview{
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      background:var(--surface-soft);
+    }
+    .picker-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:16px;
     }
     .btn,button{
       display:inline-flex;
+      min-height:52px;
       align-items:center;
       justify-content:center;
-      font:inherit;
-      font-weight:600;
-      padding:.55rem 1.05rem;
+      gap:8px;
+      padding:10px 14px;
       border:1px solid var(--green);
-      border-radius:6px;
+      border-radius:8px;
       background:var(--surface);
-      color:var(--ink);
-      cursor:pointer;
+      color:var(--green);
+      font:inherit;
+      font-weight:700;
+      line-height:1.3;
+      text-align:center;
       text-decoration:none;
+      cursor:pointer;
+      transition:background-color 120ms ease-out,color 120ms ease-out,border-color 120ms ease-out;
     }
+    .btn svg{width:19px;height:19px;flex:none}
     .btn.primary,button.primary{
+      min-height:56px;
+      color:#fff;
       background:var(--green);
-      color:var(--surface);
-      border-color:var(--green);
     }
     .btn.primary:hover,button.primary:hover{background:var(--green-dark)}
-    .btn.disabled,button:disabled,select:disabled{
+    .btn:not(.primary):hover,button:not(.primary):hover{background:var(--green-soft)}
+    .btn.disabled,button:disabled{
       opacity:.58;
       cursor:not-allowed;
       pointer-events:none;
     }
-    .workspace{
-      display:grid;
-      grid-template-columns:1fr;
-      gap:1.25rem;
-      margin-top:1.25rem;
-      align-items:start;
-    }
-    @media (min-width:720px){
-      .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-    }
-    .preview-card,.finding-card{
-      border:1px solid var(--border);
-      border-radius:6px;
-      padding:1rem;
-      background:var(--surface);
-    }
-    .preview-empty{
-      margin:0;
-      padding:2rem 1rem;
-      text-align:center;
+    .privacy-note{
+      margin:14px 0 0;
       color:var(--muted);
-      background:var(--bg);
-      border:1px dashed var(--border);
-      border-radius:6px;
+      font-size:14px;
+      line-height:1.5;
     }
-    img#preview{
-      display:block;
-      width:100%;
-      height:auto;
-      max-height:46vh;
-      object-fit:contain;
-      margin:0 auto;
-      border-radius:4px;
-      background:#ebe8dc;
+    h1,h2,h3,p{margin-top:0}
+    h1{
+      margin-bottom:8px;
+      font-size:28px;
+      line-height:1.35;
+      font-weight:750;
+      letter-spacing:-.02em;
+    }
+    h2{
+      margin-bottom:10px;
+      font-size:20px;
+      line-height:1.4;
+    }
+    .subtitle{
+      margin:0 0 18px;
+      color:var(--muted);
+      font-size:16px;
     }
     .status-line{
-      margin:.25rem 0 .85rem;
-      padding:.6rem .8rem;
-      background:var(--bg);
-      border-radius:6px;
+      display:flex;
+      min-height:54px;
+      align-items:center;
+      gap:12px;
+      margin:0 0 18px;
+      padding:12px 16px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--ground);
+      font-weight:650;
+    }
+    .status-line::before{
+      width:10px;
+      height:10px;
+      flex:none;
+      border-radius:50%;
+      background:var(--green);
+      content:"";
+    }
+    .status-line[data-state="statusProcessing"]::before{
+      width:18px;
+      height:18px;
+      border:2px solid #C5DCC6;
+      border-top-color:var(--green);
+      background:transparent;
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .result-card,.info-card{
+      margin-top:14px;
+      padding:18px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--surface);
+    }
+    .result-card{
+      background:#F3F7F1;
+      border-color:#CCD9C8;
+    }
+    .result-card.inconclusive{
+      color:var(--warning);
+      background:var(--warning-bg);
+      border-color:#D7B67A;
+    }
+    .result-topline{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .result-topline h2{
+      margin:0;
+      font-size:17px;
+      color:var(--green);
+    }
+    .result-card.inconclusive .result-topline h2{color:var(--warning)}
+    .result-category,.result-badge{
+      display:inline-flex;
+      align-items:center;
+      max-width:100%;
+      padding:4px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:var(--surface);
+      color:var(--ink);
+      font-size:13px;
+      font-weight:700;
+      line-height:1.35;
+    }
+    .result-badge{
+      margin-top:12px;
+      color:var(--green);
+      background:var(--green-soft);
+      border-color:#C5DCC6;
+    }
+    #result-label{
+      margin:12px 0 6px;
+      font-size:25px;
+      line-height:1.35;
+      font-weight:750;
+    }
+    #result-label strong{font-weight:inherit}
+    #result-description{
+      margin:0;
+      font-size:16px;
+      line-height:1.6;
+    }
+    .result-caveat{
+      margin:12px 0 0;
+      padding-top:10px;
+      border-top:1px solid #CCD9C8;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .result-card.inconclusive .result-caveat{border-color:#D7B67A;color:var(--warning)}
+    .info-card h2{margin-bottom:8px}
+    .info-card p{margin:0;color:var(--muted)}
+    .info-card.next-card p{color:var(--ink);font-weight:550}
+    .error{
+      margin-top:14px;
+      padding:14px 16px;
+      border:1px solid #E5B6B6;
+      border-radius:8px;
+      color:var(--error);
+      background:var(--error-bg);
       font-weight:600;
     }
-    .panel{
-      margin-top:.85rem;
-      padding:1rem;
-      border-radius:6px;
+    .actions{
+      display:grid;
+      gap:10px;
+      margin-top:18px;
     }
-    .result{background:var(--result-bg);border-left:4px solid var(--green)}
-    .inconclusive{background:var(--warn-bg);border-left:4px solid var(--warn-border)}
-    .error{background:var(--error-bg);border-left:4px solid var(--error-border);color:var(--error-ink)}
-    .badge{
-      display:inline-block;
-      font-size:.82rem;
-      font-weight:700;
-      padding:.15rem .5rem;
-      border-radius:4px;
-      background:rgba(31,46,36,.08);
-      margin-bottom:.4rem;
+    .actions button{width:100%}
+    .portal-card{
+      max-width:1000px;
+      margin:18px auto 0;
+      padding:14px 0 0;
+      border-top:1px solid var(--border);
+      color:var(--muted);
+      font-size:14px;
     }
-    .meta-note{font-size:.92rem;color:var(--muted);margin-top:.6rem}
-    footer.portal-card{
-      margin-top:1.5rem;
-      padding:1rem;
-      border:1px solid var(--border);
-      border-radius:6px;
-      background:var(--bg);
+    .portal-card p{margin:0 0 8px}
+    .portal-card a{color:var(--green);font-weight:700}
+    @media (max-width:767px){
+      .page-shell{padding:0 16px 20px}
+      .topbar{min-height:64px;gap:8px}
+      .brand{gap:8px;font-size:18px}
+      .brand-mark{width:36px;height:36px}
+      .header-tools{gap:6px}
+      .offline-badge{min-height:32px;padding:5px 8px;font-size:12px}
+      .lang-switch button{min-width:40px;min-height:30px;padding:3px 7px;font-size:13px}
+      main.app-main{margin-top:16px;padding:16px}
+      .workspace{grid-template-columns:minmax(0,1fr);gap:22px}
+      main.app-main:not(.has-result) .content-panel{grid-row:1}
+      main.app-main:not(.has-result) .photo-panel{grid-row:2}
+      main.app-main.has-result .photo-panel{grid-row:1}
+      main.app-main.has-result .content-panel{grid-row:2}
+      main.app-main.has-result .content-panel > h1,
+      main.app-main.has-result .content-panel > .subtitle{display:none}
+      .photo-frame{max-height:52vh}
+      h1{font-size:24px}
+      .subtitle{margin-bottom:14px}
+      .result-card,.info-card{padding:16px}
+      #result-label{font-size:22px}
     }
-    footer.portal-card a{color:var(--green-dark);font-weight:700}
-    [hidden]{display:none !important}
+    @media (max-width:390px){
+      .page-shell{padding-right:12px;padding-left:12px}
+      .offline-badge{gap:4px;padding-right:6px;padding-left:6px}
+      .offline-badge svg{width:14px;height:14px}
+      .picker-row{grid-template-columns:1fr}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}
+    }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1 id="app-title">पान तपासणी</h1>
-      <p id="app-subtitle" class="subtitle">उजेडात एका टोमॅटो पानाचा स्पष्ट फोटो घ्या.</p>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 4c-8 0-13 3.8-13 10.1A5.9 5.9 0 0 0 13 20c6.3 0 7-8.5 7-16Z"/>
+          <path d="M4 20c2.6-4.1 5.8-6.8 10-9"/>
+        </svg>
+      </span>
+      <span>CropScreen</span>
     </div>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button id="lang-mr" type="button" aria-pressed="true">मराठी</button>
-      <button id="lang-en" type="button" aria-pressed="false">English</button>
+    <div class="header-tools">
+      <span class="offline-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 12 4 4L19 6"/>
+        </svg>
+        <span id="offline-badge-text">ऑफलाइन</span>
+      </span>
+      <div class="lang-switch" role="group" aria-label="भाषा / Language">
+        <button id="lang-mr" type="button" aria-pressed="true">मराठी</button>
+        <button id="lang-en" type="button" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
-  <section class="controls" aria-label="Crop and photo selection">
-    <div>
-      <label class="field-label" for="crop" id="crop-label">१. पीक निवडा</label>
-      <select id="crop">
-        <option value="tomato" id="crop-tomato-opt" selected>टोमॅटो (Tomato)</option>
-      </select>
-      <p id="crop-note" class="hint">सध्या फक्त टोमॅटोच्या पानांची १० वर्गांची तपासणी स्थानिक डिव्हाइसवर चालते.</p>
-    </div>
+  <main id="app" class="app-main">
+    <div class="workspace">
+      <section class="photo-panel" aria-labelledby="photo-label">
+        <p class="step-label" id="photo-label">१. पानाचा फोटो</p>
+        <div class="photo-frame">
+          <div id="preview-empty" class="preview-empty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+              </svg>
+            </span>
+            <strong id="empty-heading" class="empty-title">पानाचा फोटो येथे निवडा</strong>
+            <p id="empty-instruction" class="empty-hint">कॅमेरा वापरा किंवा गॅलरीतून फोटो निवडा.</p>
+          </div>
+          <img id="preview" hidden alt="निवडलेल्या पानाचा फोटो">
+        </div>
 
-    <div>
-      <span class="field-label" id="photo-label">२. पानाचा फोटो घ्या किंवा निवडा</span>
-      <div class="picker-row">
-        <label class="btn" for="camera-photo" id="camera-btn">कॅमेराने फोटो घ्या</label>
-        <input class="sr-only" type="file" id="camera-photo" accept="image/*" capture="environment">
+        <div class="picker-row">
+          <label class="btn primary" for="camera-photo" id="camera-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/>
+              <circle cx="12" cy="13" r="3.5"/>
+            </svg>
+            <span id="camera-btn-text">कॅमेराने फोटो घ्या</span>
+          </label>
+          <input class="sr-only" type="file" id="camera-photo" accept="image/*" capture="environment">
 
-        <label class="btn" for="photo" id="gallery-btn">गॅलरीतून फोटो निवडा</label>
-        <input class="sr-only" type="file" id="photo" accept="image/*">
-      </div>
-      <p id="offline-privacy-note" class="hint">फोटो या उपकरणावरच उघडला जाईल आणि तपासणी पूर्णपणे ऑफलाइन चालेल.</p>
-    </div>
-  </section>
-
-  <section class="workspace">
-    <div class="preview-card">
-      <h2 id="preview-heading">निवडलेला फोटो</h2>
-      <p id="preview-empty" class="preview-empty">अद्याप कोणताही फोटो निवडलेला नाही.</p>
-      <img id="preview" hidden alt="निवडलेल्या पानाचा फोटो">
-    </div>
-
-    <div class="finding-card">
-      <p role="status" id="status" class="status-line">फोटो या उपकरणावरच उघडला जाईल.</p>
-
-      <div class="actions">
-        <button id="analyze" type="button" class="primary" hidden>पान तपासा</button>
-        <button id="reset" type="button" hidden>दुसरा फोटो निवडा</button>
-      </div>
-
-      <section id="result-box" class="panel result" hidden aria-live="polite">
-        <h2 id="result-heading">संभाव्य निष्कर्ष</h2>
-        <span id="result-badge" class="badge" hidden></span>
-        <p id="result-label"><strong></strong></p>
-        <p id="result-description"></p>
-        <h3 id="next-step-heading">पुढील पाऊल</h3>
-        <p id="result-next-step"></p>
-        <p id="area-note" class="meta-note"></p>
+          <label class="btn" for="photo" id="gallery-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9" r="1.5"/>
+              <path d="m21 15-5-5L5 20"/>
+            </svg>
+            <span id="gallery-btn-text">गॅलरीतून फोटो निवडा</span>
+          </label>
+          <input class="sr-only" type="file" id="photo" accept="image/*">
+        </div>
+        <p id="offline-privacy-note" class="privacy-note">फोनवरचा फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपवर तपासणीसाठी पाठवला जातो. इंटरनेटची गरज नाही.</p>
       </section>
 
-      <p id="error-box" class="panel error" role="alert" hidden></p>
+      <section class="content-panel">
+        <h1 id="app-title">टोमॅटोच्या पानाची तपासणी</h1>
+        <p id="app-subtitle" class="subtitle">फोटोतील लक्षणांवर आधारित संभाव्य निष्कर्ष; खात्रीशीर निदान नाही.</p>
+        <p role="status" id="status" class="status-line" data-state="statusInitial">फोटो निवडा. फोनवरून फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपकडे जाईल; इंटरनेटची गरज नाही.</p>
+
+        <section id="result-box" class="result-card" hidden aria-live="polite" aria-atomic="true">
+          <div class="result-topline">
+            <h2 id="result-heading">संभाव्य निष्कर्ष</h2>
+            <span id="result-category" class="result-category" hidden></span>
+          </div>
+          <span id="result-badge" class="result-badge" hidden></span>
+          <p id="result-label"><strong></strong></p>
+          <p id="result-description"></p>
+          <p id="result-caveat" class="result-caveat"></p>
+        </section>
+
+        <section id="area-card" class="info-card area-card" hidden>
+          <h2 id="area-heading">पानावरील बाधित भाग</h2>
+          <p id="area-note">अद्याप मोजलेले नाही.</p>
+        </section>
+
+        <section id="next-card" class="info-card next-card" hidden>
+          <h2 id="next-step-heading">पुढे काय करावे?</h2>
+          <p id="result-next-step"></p>
+        </section>
+
+        <p id="error-box" class="error" role="alert" hidden></p>
+
+        <div class="actions">
+          <button id="analyze" type="button" class="primary" hidden>पान तपासा</button>
+          <button id="reset" type="button" hidden>दुसरा फोटो निवडा</button>
+        </div>
+      </section>
     </div>
-  </section>
+  </main>
 
   <footer class="portal-card">
-    <h2 id="portal-heading">ऑनलाइन शासकीय संदर्भ (ऐच्छिक)</h2>
     <p id="portal-body">इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: <a id="portal-link" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">https://mahadbt.maharashtra.gov.in/</a></p>
-    <p id="portal-offline-note" class="hint">पानांची तपासणी या पोर्टलशी किंवा कोणत्याही क्लाउड सेवेशी संपर्क न करता पूर्णपणे ऑफलाइन चालते (कोणतेही थेट धोरण सिंक नाही).</p>
+    <p id="portal-offline-note">फोनवरचा फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपवरील स्क्रीनिंग सर्व्हरकडे जातो. स्क्रीनिंगसाठी इंटरनेटची गरज नाही.</p>
   </footer>
-</main>
+</div>
 
 <script>
 const I18N = {
   mr: {
     pageTitle: 'पान तपासणी — CropScreen',
-    appTitle: 'पान तपासणी',
-    appSubtitle: 'उजेडात एका टोमॅटो पानाचा स्पष्ट फोटो घ्या.',
-    cropLabel: '१. पीक निवडा',
-    cropOption: 'टोमॅटो (Tomato)',
-    cropNote: 'सध्या फक्त टोमॅटोच्या पानांची १० वर्गांची तपासणी स्थानिक डिव्हाइसवर चालते.',
-    photoLabel: '२. पानाचा फोटो घ्या किंवा निवडा',
+    appTitle: 'टोमॅटोच्या पानाची तपासणी',
+    appSubtitle: 'फोटोतील लक्षणांवर आधारित संभाव्य निष्कर्ष; खात्रीशीर निदान नाही.',
+    photoLabel: '१. पानाचा फोटो',
     cameraBtn: 'कॅमेराने फोटो घ्या',
     galleryBtn: 'गॅलरीतून फोटो निवडा',
-    privacyNote: 'फोटो या उपकरणावरच उघडला जाईल आणि तपासणी पूर्णपणे ऑफलाइन चालेल.',
-    previewHeading: 'निवडलेला फोटो',
-    previewEmpty: 'अद्याप कोणताही फोटो निवडलेला नाही.',
+    emptyHeading: 'पानाचा फोटो येथे निवडा',
+    emptyInstruction: 'कॅमेरा वापरा किंवा गॅलरीतून फोटो निवडा.',
+    privacyNote: 'फोनवर निवडलेला फोटो तपासणीसाठी खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपकडे पाठवला जातो. इंटरनेटची गरज नाही.',
+    offlineBadge: 'ऑफलाइन',
     previewAlt: 'निवडलेल्या पानाचा फोटो',
-    statusInitial: 'फोटो या उपकरणावरच उघडला जाईल.',
+    statusInitial: 'फोटो निवडा. फोनवरून तो लॅपटॉपवरील स्थानिक सर्व्हरकडे जाईल. इंटरनेटची गरज नाही.',
     statusSelect: 'फोटो निवडा.',
     statusLoading: 'फोटो उघडत आहे…',
     statusReady: 'फोटो तयार आहे. तपासणीसाठी "पान तपासा" दाबा.',
@@ -302,9 +545,13 @@ const I18N = {
     statusServerLost: 'तपासणी पूर्ण होऊ शकली नाही. स्थानिक सर्व्हर सुरू असल्याची खात्री करा.',
     analyzeBtn: 'पान तपासा',
     resetBtn: 'दुसरा फोटो निवडा',
+    nextPhotoBtn: 'दुसरे पान तपासा',
     resultHeading: 'संभाव्य निष्कर्ष',
-    nextStepHeading: 'पुढील पाऊल',
-    areaNote: 'बाधित क्षेत्र: या आवृत्तीत मोजलेले नाही (क्षेत्र मोजणी व मात्रा गणना पुढील टप्प्यात आहे).',
+    areaHeading: 'पानावरील बाधित भाग',
+    areaNote: 'अद्याप मोजलेले नाही.',
+    nextStepHeading: 'पुढे काय करावे?',
+    possibleFindingNotice: 'हा संभाव्य निष्कर्ष आहे, खात्रीशीर निदान नाही. कृती करण्यापूर्वी कृषी तज्ज्ञांकडून पडताळणी करा.',
+    inconclusiveNotice: 'या फोटोवरून निष्कर्ष देता आला नाही. लक्षणे न दिसणे म्हणजे पान निरोगी आहे असे नाही.',
     badgeDraft: 'मसुदा संदर्भ (प्राथमिक तपासणी)',
     badgeFallback: 'तज्ज्ञ पुनरावलोकन आवश्यक',
     badgePhotoSpecific: 'फक्त या फोटोपुरता निष्कर्ष',
@@ -312,25 +559,22 @@ const I18N = {
     errBrowserDecode: 'तांत्रिक त्रुटी (अवाचनीय फाइल): हा फोटो वाचता आला नाही. कृपया वैध इमेज फाइल निवडा.',
     errServer: 'तांत्रिक त्रुटी (सर्व्हर त्रुटी): तपासणी पूर्ण होऊ शकली नाही.',
     errNetwork: 'तांत्रिक त्रुटी (स्थानिक सर्व्हर संपर्क): स्थानिक तपासणी सर्व्हरशी संपर्क होऊ शकला नाही.',
-    portalHeading: 'ऑनलाइन शासकीय संदर्भ (ऐच्छिक)',
     portalPrefix: 'इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: ',
-    portalOffline: 'पानांची तपासणी या पोर्टलशी किंवा कोणत्याही क्लाउड सेवेशी संपर्क न करता पूर्णपणे ऑफलाइन चालते (कोणतेही थेट धोरण सिंक नाही).'
+    portalOffline: 'फोनवरील फोटो खाजगी स्थानिक नेटवर्कद्वारे लॅपटॉपवरील स्क्रीनिंग सर्व्हरकडे पाठवला जातो. स्क्रीनिंगसाठी इंटरनेटची गरज नाही.'
   },
   en: {
     pageTitle: 'CropScreen — Leaf Screening',
-    appTitle: 'CropScreen Leaf Screening',
-    appSubtitle: 'Take or select a clear photo of a single tomato leaf in good light.',
-    cropLabel: '1. Select crop',
-    cropOption: 'Tomato (टोमॅटो)',
-    cropNote: 'Currently supports 10 tomato-leaf conditions running locally on this device.',
-    photoLabel: '2. Take photo or choose from gallery',
+    appTitle: 'Tomato leaf screening',
+    appSubtitle: 'Photo-based screening only; not a confirmed diagnosis.',
+    photoLabel: '1. Leaf photo',
     cameraBtn: 'Take photo',
     galleryBtn: 'Choose from gallery',
-    privacyNote: 'Photos stay on the local device/network and screening runs offline without cloud calls.',
-    previewHeading: 'Selected photo',
-    previewEmpty: 'No photo selected yet.',
+    emptyHeading: 'Choose a leaf photo',
+    emptyInstruction: 'Take a photo with the camera or choose one from the gallery.',
+    privacyNote: 'On a phone, the selected photo is sent to the laptop over your private local network for screening. No internet is required.',
+    offlineBadge: 'Offline',
     previewAlt: 'Selected tomato leaf photo',
-    statusInitial: 'Photo will open locally on this device.',
+    statusInitial: 'Choose a photo. From a phone, it goes to the local server on the laptop. No internet is required.',
     statusSelect: 'Select a photo.',
     statusLoading: 'Opening photo…',
     statusReady: 'Photo ready. Tap "Screen leaf" to run local screening.',
@@ -342,9 +586,13 @@ const I18N = {
     statusServerLost: 'Screening could not complete. Confirm the local server is running.',
     analyzeBtn: 'Screen leaf',
     resetBtn: 'Choose another photo',
+    nextPhotoBtn: 'Check another leaf',
     resultHeading: 'Possible finding',
-    nextStepHeading: 'Next step',
-    areaNote: 'Affected area: unmeasured in this pass (manual area annotation and dose calculation are in the backlog).',
+    areaHeading: 'Affected area on leaf',
+    areaNote: 'Not measured in this version.',
+    nextStepHeading: 'What to do next',
+    possibleFindingNotice: 'This is a possible finding, not a confirmed diagnosis. Have an agricultural specialist verify it before acting.',
+    inconclusiveNotice: 'This photo did not support a finding. No visible symptoms do not prove that the leaf is healthy.',
     badgeDraft: 'Preliminary draft note',
     badgeFallback: 'Expert-review fallback',
     badgePhotoSpecific: 'Specific to this submitted photo',
@@ -352,30 +600,38 @@ const I18N = {
     errBrowserDecode: 'Technical error (unreadable file): This image could not be opened. Please select a valid image file.',
     errServer: 'Technical error (server error): Screening could not be completed.',
     errNetwork: 'Technical error (local server unreachable): Could not reach the local screening server.',
-    portalHeading: 'Online resource (optional when internet is available)',
     portalPrefix: 'Official Maharashtra farmer schemes portal (requires internet): ',
-    portalOffline: 'Leaf screening works completely offline without contacting MahaDBT or any cloud service (no live policy sync).'
+    portalOffline: 'On a phone, the photo is sent to the laptop screening server over your private local network. Internet is not required for screening.'
   }
 };
 
 const langMrBtn = document.querySelector('#lang-mr');
 const langEnBtn = document.querySelector('#lang-en');
-const cropSelect = document.querySelector('#crop');
+const app = document.querySelector('#app');
 const cameraPhoto = document.querySelector('#camera-photo');
 const galleryPhoto = document.querySelector('#photo');
 const cameraBtn = document.querySelector('#camera-btn');
 const galleryBtn = document.querySelector('#gallery-btn');
+const cameraBtnText = document.querySelector('#camera-btn-text');
+const galleryBtnText = document.querySelector('#gallery-btn-text');
+const offlineBadgeText = document.querySelector('#offline-badge-text');
 const previewEmpty = document.querySelector('#preview-empty');
+const emptyHeading = document.querySelector('#empty-heading');
+const emptyInstruction = document.querySelector('#empty-instruction');
 const preview = document.querySelector('#preview');
 const statusText = document.querySelector('#status');
 const analyze = document.querySelector('#analyze');
 const reset = document.querySelector('#reset');
 const resultBox = document.querySelector('#result-box');
 const resultBadge = document.querySelector('#result-badge');
+const resultCategory = document.querySelector('#result-category');
 const resultLabel = document.querySelector('#result-label strong');
 const resultDescription = document.querySelector('#result-description');
+const resultCaveat = document.querySelector('#result-caveat');
 const resultNextStep = document.querySelector('#result-next-step');
+const areaCard = document.querySelector('#area-card');
 const areaNote = document.querySelector('#area-note');
+const nextCard = document.querySelector('#next-card');
 const errorBox = document.querySelector('#error-box');
 
 let lang = 'mr';
@@ -391,12 +647,17 @@ function t(key) {
   return I18N[lang][key];
 }
 
+function setStatus(key) {
+  statusKey = key;
+  statusText.dataset.state = key;
+  statusText.textContent = t(key);
+}
+
 function setBusy(busy) {
   analyze.disabled = busy;
   reset.disabled = busy;
   cameraPhoto.disabled = busy;
   galleryPhoto.disabled = busy;
-  cropSelect.disabled = busy;
   cameraBtn.classList.toggle('disabled', busy);
   galleryBtn.classList.toggle('disabled', busy);
 }
@@ -405,8 +666,8 @@ function renderResult() {
   if (!lastResultData) return;
   const d = lastResultData;
   const isInconclusive = d.status === 'inconclusive';
+  app.classList.add('has-result');
   resultBox.classList.toggle('inconclusive', isInconclusive);
-  resultBox.classList.toggle('result', !isInconclusive);
 
   let badgeText = '';
   if (isInconclusive) badgeText = t('badgeInconclusive');
@@ -416,13 +677,22 @@ function renderResult() {
 
   resultBadge.textContent = badgeText;
   resultBadge.hidden = false;
+  const category = lang === 'mr' ? d.category_mr : d.category_en;
+  resultCategory.textContent = category || '';
+  resultCategory.hidden = !category;
 
   const mainLabel = lang === 'mr' ? d.marathi_label : d.english_label;
   resultLabel.textContent = d.class_name ? `${mainLabel} (${d.class_name})` : mainLabel;
   resultDescription.textContent = lang === 'mr' ? d.description_mr : d.description_en;
   resultNextStep.textContent = lang === 'mr' ? d.next_step_mr : d.next_step_en;
   areaNote.textContent = t('areaNote');
+  resultCaveat.textContent = t(isInconclusive ? 'inconclusiveNotice' : 'possibleFindingNotice');
   resultBox.hidden = false;
+  areaCard.hidden = false;
+  nextCard.hidden = false;
+  analyze.hidden = true;
+  reset.hidden = false;
+  reset.textContent = t('nextPhotoBtn');
 }
 
 function renderError() {
@@ -450,43 +720,47 @@ function applyLanguage(nextLang) {
 
   document.querySelector('#app-title').textContent = t('appTitle');
   document.querySelector('#app-subtitle').textContent = t('appSubtitle');
-  document.querySelector('#crop-label').textContent = t('cropLabel');
-  document.querySelector('#crop-tomato-opt').textContent = t('cropOption');
-  document.querySelector('#crop-note').textContent = t('cropNote');
   document.querySelector('#photo-label').textContent = t('photoLabel');
-  cameraBtn.textContent = t('cameraBtn');
-  galleryBtn.textContent = t('galleryBtn');
+  cameraBtnText.textContent = t('cameraBtn');
+  galleryBtnText.textContent = t('galleryBtn');
+  offlineBadgeText.textContent = t('offlineBadge');
   document.querySelector('#offline-privacy-note').textContent = t('privacyNote');
-  document.querySelector('#preview-heading').textContent = t('previewHeading');
-  previewEmpty.textContent = t('previewEmpty');
+  emptyHeading.textContent = t('emptyHeading');
+  emptyInstruction.textContent = t('emptyInstruction');
   preview.alt = t('previewAlt');
   analyze.textContent = t('analyzeBtn');
-  reset.textContent = t('resetBtn');
+  reset.textContent = t(lastResultData ? 'nextPhotoBtn' : 'resetBtn');
   document.querySelector('#result-heading').textContent = t('resultHeading');
+  document.querySelector('#area-heading').textContent = t('areaHeading');
   document.querySelector('#next-step-heading').textContent = t('nextStepHeading');
-  document.querySelector('#portal-heading').textContent = t('portalHeading');
   const portalBody = document.querySelector('#portal-body');
   const portalLink = document.querySelector('#portal-link');
   portalBody.firstChild.textContent = t('portalPrefix');
   portalBody.appendChild(portalLink);
   document.querySelector('#portal-offline-note').textContent = t('portalOffline');
 
-  statusText.textContent = t(statusKey);
+  setStatus(statusKey);
   renderResult();
   renderError();
 }
 
 function clearResult() {
   lastResultData = null;
+  app.classList.remove('has-result');
   resultBox.hidden = true;
   resultBox.classList.remove('inconclusive');
-  resultBox.classList.add('result');
   resultBadge.hidden = true;
   resultBadge.textContent = '';
+  resultCategory.hidden = true;
+  resultCategory.textContent = '';
   resultLabel.textContent = '';
   resultDescription.textContent = '';
+  resultCaveat.textContent = '';
   resultNextStep.textContent = '';
   areaNote.textContent = '';
+  areaCard.hidden = true;
+  nextCard.hidden = true;
+  reset.textContent = t('resetBtn');
 }
 
 function clearError() {
@@ -506,7 +780,7 @@ function clearPhoto() {
   reset.hidden = true;
 }
 
-function handleSelectedFile(file, sourceInput) {
+function handleSelectedFile(file) {
   requestSeq += 1;
   if (activeController) {
     activeController.abort();
@@ -517,48 +791,45 @@ function handleSelectedFile(file, sourceInput) {
   clearResult();
   clearError();
 
-  if (sourceInput === cameraPhoto) galleryPhoto.value = '';
-  if (sourceInput === galleryPhoto) cameraPhoto.value = '';
+  cameraPhoto.value = '';
+  galleryPhoto.value = '';
 
   if (!file) {
-    statusKey = 'statusSelect';
-    statusText.textContent = t(statusKey);
+    setStatus('statusSelect');
     return;
   }
 
   selectedFile = file;
-  statusKey = 'statusLoading';
-  statusText.textContent = t(statusKey);
+  setStatus('statusLoading');
   url = URL.createObjectURL(file);
   preview.src = url;
 }
 
-cameraPhoto.onchange = () => handleSelectedFile(cameraPhoto.files[0], cameraPhoto);
-galleryPhoto.onchange = () => handleSelectedFile(galleryPhoto.files[0], galleryPhoto);
+cameraPhoto.onchange = () => handleSelectedFile(cameraPhoto.files[0]);
+galleryPhoto.onchange = () => handleSelectedFile(galleryPhoto.files[0]);
 
 preview.onload = () => {
   previewEmpty.hidden = true;
   preview.hidden = false;
   analyze.hidden = false;
   reset.hidden = false;
-  statusKey = 'statusReady';
-  statusText.textContent = t(statusKey);
+  setStatus('statusReady');
 };
 
 preview.onerror = () => {
   clearPhoto();
   clearResult();
+  cameraPhoto.value = '';
+  galleryPhoto.value = '';
   reset.hidden = false;
-  statusKey = 'statusInvalid';
-  statusText.textContent = t(statusKey);
+  setStatus('statusInvalid');
   lastErrorData = { kind: 'browser_decode' };
   renderError();
 };
 
 analyze.onclick = async () => {
   if (!selectedFile) {
-    statusKey = 'statusSelect';
-    statusText.textContent = t(statusKey);
+    setStatus('statusSelect');
     return;
   }
 
@@ -569,12 +840,10 @@ analyze.onclick = async () => {
   clearResult();
   clearError();
   setBusy(true);
-  statusKey = 'statusProcessing';
-  statusText.textContent = t(statusKey);
+  setStatus('statusProcessing');
 
   try {
-    const crop = encodeURIComponent(cropSelect.value || 'tomato');
-    const response = await fetch(`/api/predict?crop=${crop}`, {
+    const response = await fetch('/api/predict?crop=tomato', {
       method: 'POST',
       headers: {
         'Content-Type': selectedFile.type || 'application/octet-stream',
@@ -590,22 +859,19 @@ analyze.onclick = async () => {
     if (!response.ok || !data || !data.ok) {
       lastErrorData = data || { kind: 'server' };
       renderError();
-      statusKey = 'statusErrorRetry';
-      statusText.textContent = t(statusKey);
+      setStatus('statusErrorRetry');
       return;
     }
 
     lastResultData = data;
     renderResult();
-    statusKey = data.status === 'inconclusive' ? 'statusInconclusive' : 'statusDone';
-    statusText.textContent = t(statusKey);
+    setStatus(data.status === 'inconclusive' ? 'statusInconclusive' : 'statusDone');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     if (activeSeq !== requestSeq) return;
     lastErrorData = { kind: 'network' };
     renderError();
-    statusKey = 'statusServerLost';
-    statusText.textContent = t(statusKey);
+    setStatus('statusServerLost');
   } finally {
     if (activeSeq === requestSeq) {
       activeController = null;
@@ -626,8 +892,7 @@ reset.onclick = () => {
   clearError();
   cameraPhoto.value = '';
   galleryPhoto.value = '';
-  statusKey = 'statusSelect';
-  statusText.textContent = t(statusKey);
+  setStatus('statusSelect');
   galleryBtn.focus();
 };
 
