@@ -1,0 +1,112 @@
+{
+  "healthy": {
+    "mr_label": "या फोटोत स्पष्ट लक्षणे आढळली नाहीत",
+    "en_label": "No obvious symptoms in this photo",
+    "category_mr": "फक्त या फोटोपुरता निष्कर्ष",
+    "category_en": "Photo-specific check",
+    "mr_description": "या तपासलेल्या फोटोत टोमॅटोच्या पानावर स्पष्ट रोग किंवा किडीची लक्षणे दिसली नाहीत. हा निष्कर्ष फक्त या एका फोटोपुरता मर्यादित आहे.",
+    "en_description": "No obvious disease or pest symptoms were detected in this submitted photo. This finding applies only to this specific photo.",
+    "mr_next_step": "संपूर्ण झाड व शेतातील इतर पानेही तपासा; संशय असल्यास कृषी तज्ज्ञांचा सल्ला घ्या.",
+    "en_next_step": "Inspect other leaves on the plant and nearby plants; consult an agricultural advisor if symptoms appear.",
+    "review_status": "photo_specific"
+  },
+  "early_blight": {
+    "mr_label": "लवकर येणारा करपा",
+    "en_label": "Possible Early Blight",
+    "category_mr": "बुरशीजन्य रोग (मसुदा)",
+    "category_en": "Fungal condition (draft)",
+    "mr_description": "प्राथमिक मसुदा नोंद: अर्ली ब्लाइटमध्ये पानांवर गोलसर, गडद तपकिरी ठिपके आणि त्याभोवती पिवळसर कडा दिसू शकतात. ही केवळ प्राथमिक तपासणी आहे.",
+    "en_description": "Preliminary draft note: early blight can show dark brown concentric leaf spots, sometimes with a yellow border. This is a preliminary visual screening only.",
+    "mr_next_step": "लक्षणांची खात्री करण्यासाठी जवळच्या कृषी सेवा केंद्रातील किंवा कृषी विज्ञान केंद्रातील तज्ज्ञांना प्रत्यक्ष पान दाखवा. बाधित क्षेत्र मोजलेले नाही.",
+    "en_next_step": "Have an agricultural officer or Krishi Vigyan Kendra specialist inspect the plant to confirm before acting. Affected area is unmeasured.",
+    "review_status": "research_draft"
+  },
+  "late_blight": {
+    "mr_label": "उशिरा येणारा करपा",
+    "en_label": "Possible Late Blight",
+    "category_mr": "बुरशीजन्य रोग (मसुदा)",
+    "category_en": "Fungal-like condition (draft)",
+    "mr_description": "प्राथमिक मसुदा नोंद: लेट ब्लाइटमध्ये पानांवर ओलसर, गडद हिरवट-काळे डाग आणि दमट हवामानात पानांच्या खालच्या बाजूला पांढरट बुरशी दिसू शकते. ही केवळ प्राथमिक तपासणी आहे.",
+    "en_description": "Preliminary draft note: late blight can show water-soaked dark patches on leaves and pale fungal growth underneath in humid weather. This is a preliminary visual screening only.",
+    "mr_next_step": "शंका असल्यास लवकरच कृषी तज्ज्ञांकडून प्रत्यक्ष तपासणी करून घ्या. बाधित क्षेत्र मोजलेले नाही.",
+    "en_next_step": "Arrange prompt field verification with a local agricultural specialist. Affected area is unmeasured.",
+    "review_status": "research_draft"
+  },
+  "leaf_mold": {
+    "mr_label": "पानांवरील बुरशी",
+    "en_label": "Possible Leaf Mold",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'leaf_mold' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to leaf_mold. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "पानाच्या दोन्ही बाजूंचे स्पष्ट फोटो घ्या आणि कृषी तज्ज्ञांकडून प्रत्यक्ष तपासणी करून घ्या.",
+    "en_next_step": "Capture clear photos of both sides of the leaf and consult an agricultural specialist for confirmation.",
+    "review_status": "expert_review_fallback"
+  },
+  "bacterial_spot": {
+    "mr_label": "जिवाणूजन्य ठिपके",
+    "en_label": "Possible Bacterial Spot",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'bacterial_spot' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to bacterial_spot. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "प्रत्यक्ष शेतातील तपासणीसाठी स्थानिक कृषी सहाय्यक किंवा कृषी विज्ञान केंद्राचा सल्ला घ्या.",
+    "en_next_step": "Consult a local agricultural extension officer or Krishi Vigyan Kendra for field verification.",
+    "review_status": "expert_review_fallback"
+  },
+  "septoria_leaf_spot": {
+    "mr_label": "सेप्टोरिया पान ठिपके",
+    "en_label": "Possible Septoria Leaf Spot",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'septoria_leaf_spot' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to septoria_leaf_spot. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "प्रत्यक्ष निदानासाठी इतर पानांचीही पाहणी करून कृषी तज्ज्ञांचा सल्ला घ्या.",
+    "en_next_step": "Check additional leaves on the plant and consult an agricultural specialist for confirmation.",
+    "review_status": "expert_review_fallback"
+  },
+  "target_spot": {
+    "mr_label": "लक्ष्य ठिपके रोग",
+    "en_label": "Possible Target Spot",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'target_spot' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to target_spot. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "तज्ज्ञांकडून प्रत्यक्ष पडताळणी करून पुढील निर्णय घ्या.",
+    "en_next_step": "Verify with an agricultural specialist before deciding on field actions.",
+    "review_status": "expert_review_fallback"
+  },
+  "tomato_mosaic_virus": {
+    "mr_label": "टोमॅटो मोझॅक विषाणू",
+    "en_label": "Possible Tomato Mosaic Virus",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'tomato_mosaic_virus' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to tomato_mosaic_virus. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "विषाणूजन्य लक्षणांची अचूक ओळख फक्त फोटोवरून ठरवू नका; कृषी तज्ज्ञांची प्रत्यक्ष तपासणी घ्या.",
+    "en_next_step": "Do not rely on a photo alone for virus diagnosis; get an in-person assessment from an agricultural specialist.",
+    "review_status": "expert_review_fallback"
+  },
+  "yellow_leaf_curl_virus": {
+    "mr_label": "पिवळे पान वळणे विषाणू",
+    "en_label": "Possible Yellow Leaf Curl Virus",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'yellow_leaf_curl_virus' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to yellow_leaf_curl_virus. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "संपूर्ण झाडाची पाहणी करून कृषी विज्ञान केंद्र किंवा कृषी अधिकाऱ्यांचा सल्ला घ्या.",
+    "en_next_step": "Inspect the whole plant and consult a Krishi Vigyan Kendra or local agricultural officer.",
+    "review_status": "expert_review_fallback"
+  },
+  "spider_mites": {
+    "mr_label": "लाल कोळी कीड",
+    "en_label": "Possible Spider Mites",
+    "category_mr": "तज्ज्ञ पुनरावलोकन आवश्यक",
+    "category_en": "Expert review fallback",
+    "mr_description": "मॉडेलने या फोटोतील लक्षणांशी मिळताजुळता 'spider_mites' वर्ग दर्शवला आहे. तपशीलवार वर्णन अद्याप तज्ज्ञ पुनरावलोकनाखाली आहे.",
+    "en_description": "The model matched visual patterns to spider_mites. Detailed crop guidance for this class is pending expert review.",
+    "mr_next_step": "पानांच्या खालच्या बाजूची भिंगाने किंवा जवळून तपासणी करून कृषी तज्ज्ञांचा सल्ला घ्या.",
+    "en_next_step": "Inspect the underside of leaves closely and consult an agricultural specialist.",
+    "review_status": "expert_review_fallback"
+  }
+}

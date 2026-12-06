@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>पान तपासणी — CropScreen</title>
+  <style>
+    :root{
+      --bg:#f5f3ea;
+      --surface:#fffef8;
+      --ink:#1f2e24;
+      --muted:#4c5e52;
+      --border:#d8d5c5;
+      --green:#35764d;
+      --green-dark:#285b3b;
+      --result-bg:#eef5ee;
+      --warn-bg:#faf4e1;
+      --warn-border:#9c7216;
+      --error-bg:#fbeeee;
+      --error-border:#a12f2f;
+      --error-ink:#6d1b1b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font:17px/1.6 system-ui,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;
+    }
+    .sr-only{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+    main{
+      max-width:58rem;
+      margin:3vh auto;
+      padding:1.5rem;
+      background:var(--surface);
+      border-top:5px solid var(--green);
+      border-radius:8px;
+      box-shadow:0 2px 10px rgba(31,46,36,.06);
+    }
+    header{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:1rem;
+      padding-bottom:1rem;
+      border-bottom:1px solid var(--border);
+    }
+    h1{font-size:2rem;line-height:1.25;margin:0}
+    h2{font-size:1.25rem;line-height:1.35;margin:0 0 .5rem}
+    h3{font-size:1.05rem;line-height:1.35;margin:.85rem 0 .25rem}
+    p{margin:.35rem 0}
+    .subtitle{color:var(--muted);margin:.25rem 0 0}
+    .lang-switch{
+      display:inline-flex;
+      border:1px solid var(--border);
+      border-radius:6px;
+      overflow:hidden;
+      background:var(--bg);
+    }
+    .lang-switch button{
+      border:0;
+      margin:0;
+      border-radius:0;
+      padding:.4rem .85rem;
+      background:transparent;
+      color:var(--ink);
+      font-weight:600;
+    }
+    .lang-switch button[aria-pressed="true"]{
+      background:var(--green);
+      color:var(--surface);
+    }
+    .controls{
+      display:grid;
+      gap:1rem;
+      margin-top:1.1rem;
+    }
+    .field-label{
+      display:block;
+      font-weight:700;
+      margin-bottom:.35rem;
+    }
+    select{
+      font:inherit;
+      padding:.5rem .75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--surface);
+      color:var(--ink);
+      max-width:100%;
+    }
+    .hint{font-size:.92rem;color:var(--muted)}
+    .picker-row,.actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.6rem;
+      align-items:center;
+    }
+    .btn,button{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font:inherit;
+      font-weight:600;
+      padding:.55rem 1.05rem;
+      border:1px solid var(--green);
+      border-radius:6px;
+      background:var(--surface);
+      color:var(--ink);
+      cursor:pointer;
+      text-decoration:none;
+    }
+    .btn.primary,button.primary{
+      background:var(--green);
+      color:var(--surface);
+      border-color:var(--green);
+    }
+    .btn.primary:hover,button.primary:hover{background:var(--green-dark)}
+    .btn.disabled,button:disabled,select:disabled{
+      opacity:.58;
+      cursor:not-allowed;
+      pointer-events:none;
+    }
+    .workspace{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1.25rem;
+      margin-top:1.25rem;
+      align-items:start;
+    }
+    @media (min-width:720px){
+      .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    }
+    .preview-card,.finding-card{
+      border:1px solid var(--border);
+      border-radius:6px;
+      padding:1rem;
+      background:var(--surface);
+    }
+    .preview-empty{
+      margin:0;
+      padding:2rem 1rem;
+      text-align:center;
+      color:var(--muted);
+      background:var(--bg);
+      border:1px dashed var(--border);
+      border-radius:6px;
+    }
+    img#preview{
+      display:block;
+      width:100%;
+      height:auto;
+      max-height:46vh;
+      object-fit:contain;
+      margin:0 auto;
+      border-radius:4px;
+      background:#ebe8dc;
+    }
+    .status-line{
+      margin:.25rem 0 .85rem;
+      padding:.6rem .8rem;
+      background:var(--bg);
+      border-radius:6px;
+      font-weight:600;
+    }
+    .panel{
+      margin-top:.85rem;
+      padding:1rem;
+      border-radius:6px;
+    }
+    .result{background:var(--result-bg);border-left:4px solid var(--green)}
+    .inconclusive{background:var(--warn-bg);border-left:4px solid var(--warn-border)}
+    .error{background:var(--error-bg);border-left:4px solid var(--error-border);color:var(--error-ink)}
+    .badge{
+      display:inline-block;
+      font-size:.82rem;
+      font-weight:700;
+      padding:.15rem .5rem;
+      border-radius:4px;
+      background:rgba(31,46,36,.08);
+      margin-bottom:.4rem;
+    }
+    .meta-note{font-size:.92rem;color:var(--muted);margin-top:.6rem}
+    footer.portal-card{
+      margin-top:1.5rem;
+      padding:1rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+    }
+    footer.portal-card a{color:var(--green-dark);font-weight:700}
+    [hidden]{display:none !important}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="app-title">पान तपासणी</h1>
+      <p id="app-subtitle" class="subtitle">उजेडात एका टोमॅटो पानाचा स्पष्ट फोटो घ्या.</p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button id="lang-mr" type="button" aria-pressed="true">मराठी</button>
+      <button id="lang-en" type="button" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Crop and photo selection">
+    <div>
+      <label class="field-label" for="crop" id="crop-label">१. पीक निवडा</label>
+      <select id="crop">
+        <option value="tomato" id="crop-tomato-opt" selected>टोमॅटो (Tomato)</option>
+      </select>
+      <p id="crop-note" class="hint">सध्या फक्त टोमॅटोच्या पानांची १० वर्गांची तपासणी स्थानिक डिव्हाइसवर चालते.</p>
+    </div>
+
+    <div>
+      <span class="field-label" id="photo-label">२. पानाचा फोटो घ्या किंवा निवडा</span>
+      <div class="picker-row">
+        <label class="btn" for="camera-photo" id="camera-btn">कॅमेराने फोटो घ्या</label>
+        <input class="sr-only" type="file" id="camera-photo" accept="image/*" capture="environment">
+
+        <label class="btn" for="photo" id="gallery-btn">गॅलरीतून फोटो निवडा</label>
+        <input class="sr-only" type="file" id="photo" accept="image/*">
+      </div>
+      <p id="offline-privacy-note" class="hint">फोटो या उपकरणावरच उघडला जाईल आणि तपासणी पूर्णपणे ऑफलाइन चालेल.</p>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="preview-card">
+      <h2 id="preview-heading">निवडलेला फोटो</h2>
+      <p id="preview-empty" class="preview-empty">अद्याप कोणताही फोटो निवडलेला नाही.</p>
+      <img id="preview" hidden alt="निवडलेल्या पानाचा फोटो">
+    </div>
+
+    <div class="finding-card">
+      <p role="status" id="status" class="status-line">फोटो या उपकरणावरच उघडला जाईल.</p>
+
+      <div class="actions">
+        <button id="analyze" type="button" class="primary" hidden>पान तपासा</button>
+        <button id="reset" type="button" hidden>दुसरा फोटो निवडा</button>
+      </div>
+
+      <section id="result-box" class="panel result" hidden aria-live="polite">
+        <h2 id="result-heading">संभाव्य निष्कर्ष</h2>
+        <span id="result-badge" class="badge" hidden></span>
+        <p id="result-label"><strong></strong></p>
+        <p id="result-description"></p>
+        <h3 id="next-step-heading">पुढील पाऊल</h3>
+        <p id="result-next-step"></p>
+        <p id="area-note" class="meta-note"></p>
+      </section>
+
+      <p id="error-box" class="panel error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <footer class="portal-card">
+    <h2 id="portal-heading">ऑनलाइन शासकीय संदर्भ (ऐच्छिक)</h2>
+    <p id="portal-body">इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: <a id="portal-link" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">https://mahadbt.maharashtra.gov.in/</a></p>
+    <p id="portal-offline-note" class="hint">पानांची तपासणी या पोर्टलशी किंवा कोणत्याही क्लाउड सेवेशी संपर्क न करता पूर्णपणे ऑफलाइन चालते (कोणतेही थेट धोरण सिंक नाही).</p>
+  </footer>
+</main>
+
+<script>
+const I18N = {
+  mr: {
+    pageTitle: 'पान तपासणी — CropScreen',
+    appTitle: 'पान तपासणी',
+    appSubtitle: 'उजेडात एका टोमॅटो पानाचा स्पष्ट फोटो घ्या.',
+    cropLabel: '१. पीक निवडा',
+    cropOption: 'टोमॅटो (Tomato)',
+    cropNote: 'सध्या फक्त टोमॅटोच्या पानांची १० वर्गांची तपासणी स्थानिक डिव्हाइसवर चालते.',
+    photoLabel: '२. पानाचा फोटो घ्या किंवा निवडा',
+    cameraBtn: 'कॅमेराने फोटो घ्या',
+    galleryBtn: 'गॅलरीतून फोटो निवडा',
+    privacyNote: 'फोटो या उपकरणावरच उघडला जाईल आणि तपासणी पूर्णपणे ऑफलाइन चालेल.',
+    previewHeading: 'निवडलेला फोटो',
+    previewEmpty: 'अद्याप कोणताही फोटो निवडलेला नाही.',
+    previewAlt: 'निवडलेल्या पानाचा फोटो',
+    statusInitial: 'फोटो या उपकरणावरच उघडला जाईल.',
+    statusSelect: 'फोटो निवडा.',
+    statusLoading: 'फोटो उघडत आहे…',
+    statusReady: 'फोटो तयार आहे. तपासणीसाठी "पान तपासा" दाबा.',
+    statusProcessing: 'तपासणी सुरू आहे…',
+    statusDone: 'तपासणी पूर्ण झाली.',
+    statusInconclusive: 'तपासणी पूर्ण झाली (निष्कर्ष अनिश्चित).',
+    statusInvalid: 'अवैध किंवा खराब फाइल निवडली आहे.',
+    statusErrorRetry: 'तपासणी पूर्ण होऊ शकली नाही. दुसरा फोटो निवडून पुन्हा प्रयत्न करा.',
+    statusServerLost: 'तपासणी पूर्ण होऊ शकली नाही. स्थानिक सर्व्हर सुरू असल्याची खात्री करा.',
+    analyzeBtn: 'पान तपासा',
+    resetBtn: 'दुसरा फोटो निवडा',
+    resultHeading: 'संभाव्य निष्कर्ष',
+    nextStepHeading: 'पुढील पाऊल',
+    areaNote: 'बाधित क्षेत्र: या आवृत्तीत मोजलेले नाही (क्षेत्र मोजणी व मात्रा गणना पुढील टप्प्यात आहे).',
+    badgeDraft: 'मसुदा संदर्भ (प्राथमिक तपासणी)',
+    badgeFallback: 'तज्ज्ञ पुनरावलोकन आवश्यक',
+    badgePhotoSpecific: 'फक्त या फोटोपुरता निष्कर्ष',
+    badgeInconclusive: 'अनिश्चित निष्कर्ष',
+    errBrowserDecode: 'तांत्रिक त्रुटी (अवाचनीय फाइल): हा फोटो वाचता आला नाही. कृपया वैध इमेज फाइल निवडा.',
+    errServer: 'तांत्रिक त्रुटी (सर्व्हर त्रुटी): तपासणी पूर्ण होऊ शकली नाही.',
+    errNetwork: 'तांत्रिक त्रुटी (स्थानिक सर्व्हर संपर्क): स्थानिक तपासणी सर्व्हरशी संपर्क होऊ शकला नाही.',
+    portalHeading: 'ऑनलाइन शासकीय संदर्भ (ऐच्छिक)',
+    portalPrefix: 'इंटरनेट उपलब्ध असताना शासकीय कृषी योजना व मार्गदर्शनासाठी अधिकृत पोर्टल पहा: ',
+    portalOffline: 'पानांची तपासणी या पोर्टलशी किंवा कोणत्याही क्लाउड सेवेशी संपर्क न करता पूर्णपणे ऑफलाइन चालते (कोणतेही थेट धोरण सिंक नाही).'
+  },
+  en: {
+    pageTitle: 'CropScreen — Leaf Screening',
+    appTitle: 'CropScreen Leaf Screening',
+    appSubtitle: 'Take or select a clear photo of a single tomato leaf in good light.',
+    cropLabel: '1. Select crop',
+    cropOption: 'Tomato (टोमॅटो)',
+    cropNote: 'Currently supports 10 tomato-leaf conditions running locally on this device.',
+    photoLabel: '2. Take photo or choose from gallery',
+    cameraBtn: 'Take photo',
+    galleryBtn: 'Choose from gallery',
+    privacyNote: 'Photos stay on the local device/network and screening runs offline without cloud calls.',
+    previewHeading: 'Selected photo',
+    previewEmpty: 'No photo selected yet.',
+    previewAlt: 'Selected tomato leaf photo',
+    statusInitial: 'Photo will open locally on this device.',
+    statusSelect: 'Select a photo.',
+    statusLoading: 'Opening photo…',
+    statusReady: 'Photo ready. Tap "Screen leaf" to run local screening.',
+    statusProcessing: 'Screening in progress…',
+    statusDone: 'Screening complete.',
+    statusInconclusive: 'Screening complete (inconclusive).',
+    statusInvalid: 'Invalid or unreadable file selected.',
+    statusErrorRetry: 'Screening could not complete. Choose another photo and try again.',
+    statusServerLost: 'Screening could not complete. Confirm the local server is running.',
+    analyzeBtn: 'Screen leaf',
+    resetBtn: 'Choose another photo',
+    resultHeading: 'Possible finding',
+    nextStepHeading: 'Next step',
+    areaNote: 'Affected area: unmeasured in this pass (manual area annotation and dose calculation are in the backlog).',
+    badgeDraft: 'Preliminary draft note',
+    badgeFallback: 'Expert-review fallback',
+    badgePhotoSpecific: 'Specific to this submitted photo',
+    badgeInconclusive: 'Inconclusive',
+    errBrowserDecode: 'Technical error (unreadable file): This image could not be opened. Please select a valid image file.',
+    errServer: 'Technical error (server error): Screening could not be completed.',
+    errNetwork: 'Technical error (local server unreachable): Could not reach the local screening server.',
+    portalHeading: 'Online resource (optional when internet is available)',
+    portalPrefix: 'Official Maharashtra farmer schemes portal (requires internet): ',
+    portalOffline: 'Leaf screening works completely offline without contacting MahaDBT or any cloud service (no live policy sync).'
+  }
+};
+
+const langMrBtn = document.querySelector('#lang-mr');
+const langEnBtn = document.querySelector('#lang-en');
+const cropSelect = document.querySelector('#crop');
+const cameraPhoto = document.querySelector('#camera-photo');
+const galleryPhoto = document.querySelector('#photo');
+const cameraBtn = document.querySelector('#camera-btn');
+const galleryBtn = document.querySelector('#gallery-btn');
+const previewEmpty = document.querySelector('#preview-empty');
+const preview = document.querySelector('#preview');
+const statusText = document.querySelector('#status');
+const analyze = document.querySelector('#analyze');
+const reset = document.querySelector('#reset');
+const resultBox = document.querySelector('#result-box');
+const resultBadge = document.querySelector('#result-badge');
+const resultLabel = document.querySelector('#result-label strong');
+const resultDescription = document.querySelector('#result-description');
+const resultNextStep = document.querySelector('#result-next-step');
+const areaNote = document.querySelector('#area-note');
+const errorBox = document.querySelector('#error-box');
+
+let lang = 'mr';
+let url = null;
+let selectedFile = null;
+let requestSeq = 0;
+let activeController = null;
+let lastResultData = null;
+let lastErrorData = null;
+let statusKey = 'statusInitial';
+
+function t(key) {
+  return I18N[lang][key];
+}
+
+function setBusy(busy) {
+  analyze.disabled = busy;
+  reset.disabled = busy;
+  cameraPhoto.disabled = busy;
+  galleryPhoto.disabled = busy;
+  cropSelect.disabled = busy;
+  cameraBtn.classList.toggle('disabled', busy);
+  galleryBtn.classList.toggle('disabled', busy);
+}
+
+function renderResult() {
+  if (!lastResultData) return;
+  const d = lastResultData;
+  const isInconclusive = d.status === 'inconclusive';
+  resultBox.classList.toggle('inconclusive', isInconclusive);
+  resultBox.classList.toggle('result', !isInconclusive);
+
+  let badgeText = '';
+  if (isInconclusive) badgeText = t('badgeInconclusive');
+  else if (d.review_status === 'research_draft') badgeText = t('badgeDraft');
+  else if (d.review_status === 'photo_specific') badgeText = t('badgePhotoSpecific');
+  else badgeText = t('badgeFallback');
+
+  resultBadge.textContent = badgeText;
+  resultBadge.hidden = false;
+
+  const mainLabel = lang === 'mr' ? d.marathi_label : d.english_label;
+  resultLabel.textContent = d.class_name ? `${mainLabel} (${d.class_name})` : mainLabel;
+  resultDescription.textContent = lang === 'mr' ? d.description_mr : d.description_en;
+  resultNextStep.textContent = lang === 'mr' ? d.next_step_mr : d.next_step_en;
+  areaNote.textContent = t('areaNote');
+  resultBox.hidden = false;
+}
+
+function renderError() {
+  if (!lastErrorData) return;
+  if (lastErrorData.kind === 'browser_decode') {
+    errorBox.textContent = t('errBrowserDecode');
+  } else if (lastErrorData.kind === 'network') {
+    errorBox.textContent = t('errNetwork');
+  } else {
+    const serverMsg = lang === 'mr'
+      ? (lastErrorData.message_mr || lastErrorData.message || t('errServer'))
+      : (lastErrorData.message_en || t('errServer'));
+    const code = lastErrorData.error_type ? ` [${lastErrorData.error_type}]` : '';
+    errorBox.textContent = `${serverMsg}${code}`;
+  }
+  errorBox.hidden = false;
+}
+
+function applyLanguage(nextLang) {
+  lang = nextLang;
+  document.documentElement.lang = lang;
+  document.title = t('pageTitle');
+  langMrBtn.setAttribute('aria-pressed', String(lang === 'mr'));
+  langEnBtn.setAttribute('aria-pressed', String(lang === 'en'));
+
+  document.querySelector('#app-title').textContent = t('appTitle');
+  document.querySelector('#app-subtitle').textContent = t('appSubtitle');
+  document.querySelector('#crop-label').textContent = t('cropLabel');
+  document.querySelector('#crop-tomato-opt').textContent = t('cropOption');
+  document.querySelector('#crop-note').textContent = t('cropNote');
+  document.querySelector('#photo-label').textContent = t('photoLabel');
+  cameraBtn.textContent = t('cameraBtn');
+  galleryBtn.textContent = t('galleryBtn');
+  document.querySelector('#offline-privacy-note').textContent = t('privacyNote');
+  document.querySelector('#preview-heading').textContent = t('previewHeading');
+  previewEmpty.textContent = t('previewEmpty');
+  preview.alt = t('previewAlt');
+  analyze.textContent = t('analyzeBtn');
+  reset.textContent = t('resetBtn');
+  document.querySelector('#result-heading').textContent = t('resultHeading');
+  document.querySelector('#next-step-heading').textContent = t('nextStepHeading');
+  document.querySelector('#portal-heading').textContent = t('portalHeading');
+  const portalBody = document.querySelector('#portal-body');
+  const portalLink = document.querySelector('#portal-link');
+  portalBody.firstChild.textContent = t('portalPrefix');
+  portalBody.appendChild(portalLink);
+  document.querySelector('#portal-offline-note').textContent = t('portalOffline');
+
+  statusText.textContent = t(statusKey);
+  renderResult();
+  renderError();
+}
+
+function clearResult() {
+  lastResultData = null;
+  resultBox.hidden = true;
+  resultBox.classList.remove('inconclusive');
+  resultBox.classList.add('result');
+  resultBadge.hidden = true;
+  resultBadge.textContent = '';
+  resultLabel.textContent = '';
+  resultDescription.textContent = '';
+  resultNextStep.textContent = '';
+  areaNote.textContent = '';
+}
+
+function clearError() {
+  lastErrorData = null;
+  errorBox.hidden = true;
+  errorBox.textContent = '';
+}
+
+function clearPhoto() {
+  if (url) URL.revokeObjectURL(url);
+  url = null;
+  selectedFile = null;
+  preview.removeAttribute('src');
+  preview.hidden = true;
+  previewEmpty.hidden = false;
+  analyze.hidden = true;
+  reset.hidden = true;
+}
+
+function handleSelectedFile(file, sourceInput) {
+  requestSeq += 1;
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
+  setBusy(false);
+  clearPhoto();
+  clearResult();
+  clearError();
+
+  if (sourceInput === cameraPhoto) galleryPhoto.value = '';
+  if (sourceInput === galleryPhoto) cameraPhoto.value = '';
+
+  if (!file) {
+    statusKey = 'statusSelect';
+    statusText.textContent = t(statusKey);
+    return;
+  }
+
+  selectedFile = file;
+  statusKey = 'statusLoading';
+  statusText.textContent = t(statusKey);
+  url = URL.createObjectURL(file);
+  preview.src = url;
+}
+
+cameraPhoto.onchange = () => handleSelectedFile(cameraPhoto.files[0], cameraPhoto);
+galleryPhoto.onchange = () => handleSelectedFile(galleryPhoto.files[0], galleryPhoto);
+
+preview.onload = () => {
+  previewEmpty.hidden = true;
+  preview.hidden = false;
+  analyze.hidden = false;
+  reset.hidden = false;
+  statusKey = 'statusReady';
+  statusText.textContent = t(statusKey);
+};
+
+preview.onerror = () => {
+  clearPhoto();
+  clearResult();
+  reset.hidden = false;
+  statusKey = 'statusInvalid';
+  statusText.textContent = t(statusKey);
+  lastErrorData = { kind: 'browser_decode' };
+  renderError();
+};
+
+analyze.onclick = async () => {
+  if (!selectedFile) {
+    statusKey = 'statusSelect';
+    statusText.textContent = t(statusKey);
+    return;
+  }
+
+  const activeSeq = ++requestSeq;
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+
+  clearResult();
+  clearError();
+  setBusy(true);
+  statusKey = 'statusProcessing';
+  statusText.textContent = t(statusKey);
+
+  try {
+    const crop = encodeURIComponent(cropSelect.value || 'tomato');
+    const response = await fetch(`/api/predict?crop=${crop}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': selectedFile.type || 'application/octet-stream',
+        'X-Filename': encodeURIComponent(selectedFile.name || 'upload')
+      },
+      body: selectedFile,
+      signal: activeController.signal
+    });
+
+    const data = await response.json().catch(() => null);
+    if (activeSeq !== requestSeq) return;
+
+    if (!response.ok || !data || !data.ok) {
+      lastErrorData = data || { kind: 'server' };
+      renderError();
+      statusKey = 'statusErrorRetry';
+      statusText.textContent = t(statusKey);
+      return;
+    }
+
+    lastResultData = data;
+    renderResult();
+    statusKey = data.status === 'inconclusive' ? 'statusInconclusive' : 'statusDone';
+    statusText.textContent = t(statusKey);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    if (activeSeq !== requestSeq) return;
+    lastErrorData = { kind: 'network' };
+    renderError();
+    statusKey = 'statusServerLost';
+    statusText.textContent = t(statusKey);
+  } finally {
+    if (activeSeq === requestSeq) {
+      activeController = null;
+      setBusy(false);
+    }
+  }
+};
+
+reset.onclick = () => {
+  requestSeq += 1;
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
+  setBusy(false);
+  clearPhoto();
+  clearResult();
+  clearError();
+  cameraPhoto.value = '';
+  galleryPhoto.value = '';
+  statusKey = 'statusSelect';
+  statusText.textContent = t(statusKey);
+  galleryBtn.focus();
+};
+
+langMrBtn.onclick = () => applyLanguage('mr');
+langEnBtn.onclick = () => applyLanguage('en');
+
+applyLanguage('mr');
+</script>
+</body>
+</html>

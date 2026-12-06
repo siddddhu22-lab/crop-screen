@@ -27,11 +27,18 @@ def resolve_project_path(raw_path: str | Path) -> Path:
     return path if path.is_absolute() else PROJECT_ROOT / path
 
 
-def inspect_checkpoint(model_path: Path) -> tuple[str, dict[int, str]]:
-    """Load the YOLO checkpoint on CPU and return its task and class-index map."""
+def load_model(model_path: Path):
+    """Load and return a YOLO detection model from a local checkpoint."""
     from ultralytics import YOLO
 
-    model = YOLO(str(model_path), task="detect")
+    if not model_path.is_file():
+        raise FileNotFoundError(f"Model weights not found: {model_path}")
+    return YOLO(str(model_path))
+
+
+def inspect_checkpoint(model_path: Path) -> tuple[str, dict[int, str]]:
+    """Load the YOLO checkpoint on CPU and return its task and class-index map."""
+    model = load_model(model_path)
     task = getattr(model, "task", "unknown")
     names = {int(k): str(v) for k, v in model.names.items()}
     return task, names
@@ -42,21 +49,20 @@ def run_prediction(
     image_path: Path,
     imgsz: int = 640,
     conf: float = 0.25,
+    model=None,
 ) -> dict:
     """Run single-image CPU detection; zero detections always yields inconclusive."""
-    from ultralytics import YOLO
-
     if not model_path.is_file():
         raise FileNotFoundError(f"Model weights not found: {model_path}")
     if not image_path.is_file():
         raise FileNotFoundError(f"Input image not found: {image_path}")
 
-    model = YOLO(str(model_path))
-    task = getattr(model, "task", "unknown")
-    names = {int(k): str(v) for k, v in model.names.items()}
+    active_model = model if model is not None else load_model(model_path)
+    task = getattr(active_model, "task", "unknown")
+    names = {int(k): str(v) for k, v in active_model.names.items()}
 
     t0 = time.perf_counter()
-    results = model.predict(
+    results = active_model.predict(
         source=str(image_path),
         imgsz=imgsz,
         conf=conf,
