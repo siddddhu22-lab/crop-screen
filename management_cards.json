@@ -33,7 +33,18 @@
       }
     ],
     "biological_options": [],
-    "chemical_product_references": []
+    "chemical_product_references": [
+      {
+        "en": "The Indian Rallis Captan 75% WP label lists tomato early blight. Confirm the disease with a local advisor before choosing a product. Follow the pack label, including protective equipment and harvest interval.",
+        "mr": "रॅलिस कॅप्टन ७५% WP च्या भारतीय लेबलवर टोमॅटोवरील लवकर येणारा करपा नमूद आहे. उत्पादन निवडण्यापूर्वी रोगाची तज्ज्ञांकडून खात्री करा. संरक्षण साधने व काढणीपूर्व प्रतीक्षा कालावधीसाठी पॅकवरील सूचना पाळा.",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf#page=12"
+      }
+    ],
+    "organic_reference": {
+      "en": "Copper-based protectants have been studied for this disease. Ask your advisor to check the exact Indian tomato label and your organic certifier’s approval.",
+      "mr": "या रोगासाठी तांबेयुक्त संरक्षक बुरशीनाशकांचा अभ्यास झाला आहे. उत्पादनाच्या भारतीय लेबलवर टोमॅटो व हा रोग नमूद आहेत का आणि सेंद्रिय प्रमाणकाची मान्यता आहे का ते तज्ज्ञांकडून तपासा.",
+      "url": "https://www.sedgwick.k-state.edu/gardening-lawn-care/documents/Early-Blight-Management-for-Organic-Tomato-Production.pdf"
+    }
   },
   "late_blight": {
     "source_name": "NIPHM Tomato Integrated Pest Management Package",
@@ -65,6 +76,17 @@
       }
     ],
     "biological_options": [],
-    "chemical_product_references": []
+    "chemical_product_references": [
+      {
+        "en": "The Indian Rallis Captan 75% WP label lists tomato late blight. Confirm the disease with a local advisor before choosing a product. Follow the pack label, including protective equipment and harvest interval.",
+        "mr": "रॅलिस कॅप्टन ७५% WP च्या भारतीय लेबलवर टोमॅटोवरील उशिरा येणारा करपा नमूद आहे. उत्पादन निवडण्यापूर्वी रोगाची तज्ज्ञांकडून खात्री करा. संरक्षण साधने व काढणीपूर्व प्रतीक्षा कालावधीसाठी पॅकवरील सूचना पाळा.",
+        "url": "https://ppqs.gov.in/sites/default/files/captan_75_wp93frallis_india_limited_1.pdf#page=12"
+      }
+    ],
+    "organic_reference": {
+      "en": "Copper-based protectants have been studied for this disease. Ask your advisor to check the exact Indian tomato label and your organic certifier’s approval.",
+      "mr": "या रोगासाठी तांबेयुक्त संरक्षक बुरशीनाशकांचा अभ्यास झाला आहे. उत्पादनाच्या भारतीय लेबलवर टोमॅटो व हा रोग नमूद आहेत का आणि सेंद्रिय प्रमाणकाची मान्यता आहे का ते तज्ज्ञांकडून तपासा.",
+      "url": "https://epubs.icar.org.in/index.php/IJAgS/article/view/98525"
+    }
   }
 }
