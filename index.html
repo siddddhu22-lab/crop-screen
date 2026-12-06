@@ -536,6 +536,11 @@
           <span id="result-badge" class="result-badge" hidden></span>
           <p id="result-label"><strong></strong></p>
           <p id="result-description"></p>
+          <div id="pack-example" hidden>
+            <p><strong id="pack-price"></strong></p>
+            <small id="pack-terms"></small>
+            <p><a id="pack-photo" target="_blank" rel="noopener noreferrer"></a> · <a id="pack-source" target="_blank" rel="noopener noreferrer"></a> · <a id="pack-listing" target="_blank" rel="noopener noreferrer"></a></p>
+          </div>
           <p id="result-caveat" class="result-caveat"></p>
         </section>
 
@@ -770,10 +775,32 @@ function t(key) {
   return I18N[lang][key];
 }
 
+function renderPackExample(pack) {
+  const panel = document.querySelector('#pack-example');
+  panel.hidden = !pack;
+  if (!pack) return;
+  const mr = lang === 'mr';
+  document.querySelector('#pack-price').textContent =
+    `${mr ? 'उत्पादनाचे उदाहरण' : 'Product example'} · ${pack.name} · ${pack.ml} ${mr ? 'मिली' : 'ml'} · ₹${pack.inr.toLocaleString('en-IN')}`;
+  document.querySelector('#pack-terms').textContent = mr
+    ? `AgriBegri वरील पॅकची नोंदलेली किंमत (${pack.checked}). स्थानिक दर बदलू शकतो. फवारणीपूर्वी रोगाची खात्री करा.`
+    : `AgriBegri pack price observed ${pack.checked}. Local prices vary. Confirm the disease before spraying.`;
+  for (const [id, href, label] of [
+    ['#pack-photo', pack.photo_page, mr ? 'पॅकचा फोटो ↗' : 'Pack photo ↗'],
+    ['#pack-source', pack.crop_source, mr ? 'उत्पादन माहिती ↗' : 'Crop use ↗'],
+    ['#pack-listing', pack.price_source, mr ? 'किंमतीचा स्रोत ↗' : 'Price source ↗']
+  ]) {
+    const link = document.querySelector(id);
+    link.href = href;
+    link.textContent = label;
+  }
+}
+
 function renderManagementCard() {
   const className = lastResultData && lastResultData.class_name;
   const entry = className && managementData && managementData[className];
   const shouldShow = Boolean(className && className !== 'healthy');
+  renderPackExample(shouldShow && lastResultData.status !== 'inconclusive' && entry?.pack_example);
   managementCard.hidden = !shouldShow;
   if (!shouldShow) return;
 
@@ -1051,6 +1078,7 @@ function applyLanguage(nextLang) {
 }
 
 function clearResult() {
+  renderPackExample(null);
   managementCard.open = false;
   lastResultData = null;
   managementCard.hidden = true;
