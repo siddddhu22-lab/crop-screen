@@ -28,6 +28,24 @@
 - **Phone-width / Screenshot**: At `390x1400`, the candidate result showed Revus `160 मिली · ₹1,284` and the `2026-12-06` price date; document width was `375px`, with no horizontal overflow. Screenshot saved at `/home/sidd/.copilot/session-state/cf7dea73-3806-4d38-8fe7-8120dcb0c5ab/files/cropscreen-laptop-result.png`.
 - **Outcome**: Passed after the replacement-clear fix: candidate CLI/browser class agreement, original sample browser scan, matching pack mapping, Marathi/English cards, healthy/inconclusive no-price fixtures, and phone-width readability. Initial stale hidden DOM text check failed and passed after the fix. Physical-phone behavior was not tested.
 
+## Model reliability spot check (2026-12-06)
+
+- **Branch / Baseline**: `feature/farmer-guidance` at `706a8f8cd8a28be1b7e49495ef9e1415d1b56ee6`; worktree was clean before this report. No inference code or labels were changed.
+- **Checkpoint Integrity**: `models/tomato10_best.pt`, 40,531,244 bytes; SHA-256 `9fc5c9f231f6368a9923675805b6f6fd088474f240b49dbe2c86b09e5f0a9961`, matching the value previously recorded in this file.
+- **Label-map Check**: At upstream `Clzncy/cxy-tomato-yolo` commit `8d233ff529cf59dbcb50854cda691b55f84ae7db`, the repository tree contains no `.yaml` or `.yml` dataset file, so an upstream training-YAML comparison was unavailable. The checkpoint map was read locally; all 10 names matched the exact keys in `labels_mr.json` with no missing or extra keys. No class relabeling was performed.
+- **Inference Settings**: Used the actual `.venv/bin/python predict_tomato.py --image ...` CLI on the untouched downloaded files. The CLI explicitly sets `device="cpu"`; `--conf` was omitted, retaining the default `0.25` threshold and `imgsz=640`. Temporary copies stayed in `/tmp/cropscreen-reliability` and were not committed.
+- **Source Set Limitation**: Four distinct, explicitly captioned tomato-leaf photos were available from NC State Extension plant-pathology factsheets: two early-blight examples and two late-blight examples. A search of the NC State Extension catalog for “healthy tomato” found no publication; the general tomato-growing page found only a captioned fruit photo, not an independently labeled healthy leaf. Therefore this is a four-photo disease-only spot check, not the requested balanced six-photo set. Captions are extension source labels, not lab re-diagnoses of the particular photo files.
+
+| Source label | Source image / page | Top CLI result (confidence) | Agreement |
+| --- | --- | --- | --- |
+| `early_blight` | [IMG_1301.JPG](https://content.ces.ncsu.edu/media/images/IMG_1301.JPG) — [Early Blight of Tomato](https://content.ces.ncsu.edu/early-blight-of-tomato) | `early_blight` (0.9482) | Yes |
+| `early_blight` | [IMG_1302.jpeg](https://content.ces.ncsu.edu/media/images/IMG_1302.jpeg) — [Early Blight of Tomato](https://content.ces.ncsu.edu/early-blight-of-tomato) | `early_blight` (0.8581) | Yes |
+| `late_blight` | [IMG_5808.jpg](https://content.ces.ncsu.edu/media/images/IMG_5808.jpg) — [Tomato Late Blight](https://content.ces.ncsu.edu/tomato-late-blight) | `early_blight` (0.9245) | No |
+| `late_blight` | [IMG_5813.jpg](https://content.ces.ncsu.edu/media/images/IMG_5813.jpg) — [Tomato Late Blight](https://content.ces.ncsu.edu/tomato-late-blight) | `late_blight` (0.6322); secondary detection `bacterial_spot` (0.5151) | Yes (top result) |
+
+- **Spot-check Summary**: Top-class agreement was `3/4` (both early-blight photos and one of two late-blight photos). `late_blight` was the top result on `1/4` source-labeled photos; it also appeared as a detection on `1/4`.
+- **Separate User Candidate**: `~/Downloads/image.webp`, user-expected label `healthy`, returned `late_blight` (ID `2`) at confidence `0.9771`; this was kept separate from the four-photo source-labeled count. No fixtures were included in any count.
+
 ## Stitch styling pass
 
 - **Current Owner**: Copilot (Stitch styling pass and Git commit/push)
