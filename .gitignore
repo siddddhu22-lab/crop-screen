@@ -1,0 +1,32 @@
+# Local Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local photos and model weights (include only after redistribution is confirmed)
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.tif
+*.tiff
+*.pt
+*.pth
+*.onnx
+*.h5
+*.keras
+*.tflite
+*.safetensors
