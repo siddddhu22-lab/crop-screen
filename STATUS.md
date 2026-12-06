@@ -17,6 +17,17 @@
 - **Launch**: `cd ~/Projects/crop-screen && .venv/bin/python app.py` serves `http://127.0.0.1:8000/`. The feature branch acceptance server on port `8010` returned health `model_present=true`, 10 labels, and HTTP `200` for both local data files.
 - **Remaining manual check**: Siddhu: verify camera capture and local-network use on a physical phone; browser/device behavior was not verified on hardware.
 
+## Laptop acceptance test (2026-12-06)
+
+- **Branch / Starting Point**: Clean `feature/farmer-guidance` at `d3edbb9b967f409215dee853ffbaf9bfe40f7cd9`; `main` was not changed. The downloaded `~/Downloads/image.webp` remained outside the repository.
+- **CLI — Candidate**: Ran `.venv/bin/python predict_tomato.py --image "$HOME/Downloads/image.webp"` with default confidence threshold `0.25`. Output: task `detect`; 10-class map; image `/home/sidd/Downloads/image.webp`; image size `640`; confidence threshold `0.25`; elapsed `1.0553 s`; one detection: `late_blight` (ID `2`), confidence `0.9771`, box `[0.06, 0.0, 373.31, 280.0]`. This disagrees with the user's expected `healthy` class.
+- **Laptop App / Browser**: The app was already running as `.venv/bin/python app.py` on `127.0.0.1:8000`; `/api/health` returned model present, 10 labels, `imgsz=640`, `conf=0.25`. Real browser scan of `samples/tomato_early_blight_wikimedia.jpg` returned `late_blight`; matching UI displayed Revus, 160 ml, ₹1,284, price observed `2026-12-06`.
+- **Replacement / Candidate Scan**: Replaced the sample with `~/Downloads/image.webp`. The photo-quality check warned it looked overexposed; continued explicitly. Before scanning, result, management card, pack panel, price text, terms, and links were verified cleared. Browser prediction returned `late_blight`, matching CLI and disagreeing with expected `healthy`; the matching Revus example was displayed.
+- **Replacement UI Defect / Fix**: First replacement check found the old Revus/price text remained in the hidden pack panel, though no stale details were visible. Updated `renderPackExample(null)` in `index.html` to clear text and remove stale links; rerun verified the panel hidden and all old text/links empty before the second scan.
+- **Language / Labeled UI Fixtures**: Marathi and English both showed the late-blight card and saved-price date. A labeled `early_blight` UI fixture displayed Miravis Duo, 200 ml, ₹1,210, observed `2026-12-06`, in both languages. Labeled `healthy` and `inconclusive` fixtures showed no product, pesticide reference card, or price.
+- **Phone-width / Screenshot**: At `390x1400`, the candidate result showed Revus `160 मिली · ₹1,284` and the `2026-12-06` price date; document width was `375px`, with no horizontal overflow. Screenshot saved at `/home/sidd/.copilot/session-state/cf7dea73-3806-4d38-8fe7-8120dcb0c5ab/files/cropscreen-laptop-result.png`.
+- **Outcome**: Passed after the replacement-clear fix: candidate CLI/browser class agreement, original sample browser scan, matching pack mapping, Marathi/English cards, healthy/inconclusive no-price fixtures, and phone-width readability. Initial stale hidden DOM text check failed and passed after the fix. Physical-phone behavior was not tested.
+
 ## Stitch styling pass
 
 - **Current Owner**: Copilot (Stitch styling pass and Git commit/push)

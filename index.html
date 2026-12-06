@@ -777,20 +777,33 @@ function t(key) {
 
 function renderPackExample(pack) {
   const panel = document.querySelector('#pack-example');
-  panel.hidden = !pack;
-  if (!pack) return;
+  const price = document.querySelector('#pack-price');
+  const terms = document.querySelector('#pack-terms');
+  const links = ['#pack-photo', '#pack-source', '#pack-listing']
+    .map(id => document.querySelector(id));
+  if (!pack) {
+    panel.hidden = true;
+    price.textContent = '';
+    terms.textContent = '';
+    for (const link of links) {
+      link.removeAttribute('href');
+      link.textContent = '';
+    }
+    return;
+  }
+
+  panel.hidden = false;
   const mr = lang === 'mr';
-  document.querySelector('#pack-price').textContent =
+  price.textContent =
     `${mr ? 'उत्पादनाचे उदाहरण' : 'Product example'} · ${pack.name} · ${pack.ml} ${mr ? 'मिली' : 'ml'} · ₹${pack.inr.toLocaleString('en-IN')}`;
-  document.querySelector('#pack-terms').textContent = mr
+  terms.textContent = mr
     ? `AgriBegri वरील पॅकची नोंदलेली किंमत (${pack.checked}). स्थानिक दर बदलू शकतो. फवारणीपूर्वी रोगाची खात्री करा.`
     : `AgriBegri pack price observed ${pack.checked}. Local prices vary. Confirm the disease before spraying.`;
-  for (const [id, href, label] of [
-    ['#pack-photo', pack.photo_page, mr ? 'पॅकचा फोटो ↗' : 'Pack photo ↗'],
-    ['#pack-source', pack.crop_source, mr ? 'उत्पादन माहिती ↗' : 'Crop use ↗'],
-    ['#pack-listing', pack.price_source, mr ? 'किंमतीचा स्रोत ↗' : 'Price source ↗']
+  for (const [link, href, label] of [
+    [links[0], pack.photo_page, mr ? 'पॅकचा फोटो ↗' : 'Pack photo ↗'],
+    [links[1], pack.crop_source, mr ? 'उत्पादन माहिती ↗' : 'Crop use ↗'],
+    [links[2], pack.price_source, mr ? 'किंमतीचा स्रोत ↗' : 'Price source ↗']
   ]) {
-    const link = document.querySelector(id);
     link.href = href;
     link.textContent = label;
   }
