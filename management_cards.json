@@ -44,6 +44,15 @@
       "en": "Copper-based protectants have been studied for this disease. Ask your advisor to check the exact Indian tomato label and your organic certifier’s approval.",
       "mr": "या रोगासाठी तांबेयुक्त संरक्षक बुरशीनाशकांचा अभ्यास झाला आहे. उत्पादनाच्या भारतीय लेबलवर टोमॅटो व हा रोग नमूद आहेत का आणि सेंद्रिय प्रमाणकाची मान्यता आहे का ते तज्ज्ञांकडून तपासा.",
       "url": "https://www.sedgwick.k-state.edu/gardening-lawn-care/documents/Early-Blight-Management-for-Organic-Tomato-Production.pdf"
+    },
+    "pack_example": {
+      "name": "Miravis Duo",
+      "ml": 200,
+      "inr": 1210,
+      "checked": "2026-12-06",
+      "crop_source": "https://www.syngenta.co.in/miravis-duo-english",
+      "photo_page": "https://agribegri.com/products/syngenta-miravis-duo-fungicide.php",
+      "price_source": "https://agribegri.com/brands/syngenta_india_ltd.php?data_from=discounted&id=3&page=2&page_no=1&s=&sort_by=latest"
     }
   },
   "late_blight": {
@@ -87,6 +96,15 @@
       "en": "Copper-based protectants have been studied for this disease. Ask your advisor to check the exact Indian tomato label and your organic certifier’s approval.",
       "mr": "या रोगासाठी तांबेयुक्त संरक्षक बुरशीनाशकांचा अभ्यास झाला आहे. उत्पादनाच्या भारतीय लेबलवर टोमॅटो व हा रोग नमूद आहेत का आणि सेंद्रिय प्रमाणकाची मान्यता आहे का ते तज्ज्ञांकडून तपासा.",
       "url": "https://epubs.icar.org.in/index.php/IJAgS/article/view/98525"
+    },
+    "pack_example": {
+      "name": "Revus",
+      "ml": 160,
+      "inr": 1284,
+      "checked": "2026-12-06",
+      "crop_source": "https://www.syngenta.co.in/sites/g/files/kgtney376/files/media/document/2022/01/11/0659p15-syn_revus_new_g_lines-insert_leaflet_288x280_mm_sankarda-in3051507-ctc.pdf",
+      "photo_page": "https://agribegri.com/products/syngenta-revus-fungicide.php",
+      "price_source": "https://agribegri.com/brands/syngenta_india_ltd.php"
     }
   }
 }
